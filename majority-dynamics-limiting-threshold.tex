@@ -1,0 +1,703 @@
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx,tikz,booktabs,longtable,array,needspace}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\renewcommand{\topfraction}{0.9}\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.75}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\TT}{\mathbb{T}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\ind}{\mathbf{1}}
+
+\title{Equality of the finite-time and limiting percolation thresholds in square-lattice majority dynamics}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}}
+\date{28 December 2026}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study continuous-time tie-retaining majority dynamics on $\ZZ^2$ started from independent $\mathrm{Bernoulli}(p)$ initial spins. Let $p_c(t)$ denote the critical initial density for nearest-neighbor $1$-percolation at time $t \ge 0$, and let $p_c^\infty$ denote the corresponding critical density for the almost-sure limiting configuration $\eta_\infty^p$. We prove that the limiting threshold is the limit of the finite-time thresholds, $p_c^\infty = \lim_{t \to \infty} p_c(t)$, which settles Conjecture~1.5 of Amir and Baldasso, and we show that $\eta_\infty^p$ has no infinite nearest-neighbor $1$-component at $p = p_c^\infty$, resolving their accompanying question on percolation at limiting criticality. Both results derive from a horizon-uniform polynomial spatial decoupling estimate and continuity of local observables on $(1/2, 1)$, established via an initial-enhancement graph representation, autonomous label dynamics, and a permanent-square clamping inequality on the torus.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+\phantomsection\label{nd:0}Consider the two-dimensional integer lattice $\ZZ^2$ with nearest-neighbor adjacency. Each vertex $x \in \ZZ^2$ starts at time $t = 0$ with an independent $\mathrm{Bernoulli}(p)$ spin $\eta_0^p(x) \in \{0, 1\}$, and carries an independent rate-one Poisson clock $\mathcal{P}_x$ on $(0, \infty)$, independent of the initial spins. At each clock ring of $x$, the vertex adopts the strict majority spin among its four nearest neighbors, retaining its current spin in the event of a $2$--$2$ tie; equivalently, $x$ flips spin if and only if at least three of its four nearest neighbors hold the opposite spin. \phantomsection\label{nd:1}Write $\eta_t^p$ for the configuration at time $t \ge 0$ and define the finite-time critical threshold
+\[
+  p_c(t) := \inf\bigl\{p \in [0, 1] : \PP(\eta_t^p \text{ has an infinite nearest-neighbor } 1\text{-component}) > 0\bigr\}.
+\]
+\phantomsection\label{nd:2}Because every site flips only finitely many times almost surely, the pointwise limiting configuration $\eta_\infty^p := \lim_{t \to \infty} \eta_t^p$ exists almost surely, with critical threshold
+\[
+  p_c^\infty := \inf\bigl\{p \in [0, 1] : \PP(\eta_\infty^p \text{ has an infinite nearest-neighbor } 1\text{-component}) > 0\bigr\}.
+\]
+
+Amir and Baldasso~\cite{AB20} introduced this dynamical percolation model and established that for every finite $t \ge 0$, the configuration $\eta_t^p$ does not percolate at $p = p_c(t)$, the function $t \mapsto p_c(t)$ is continuous and non-increasing, and $p_c(t) < p_c(0) = p_c^{\mathrm{site}}(\ZZ^2) < 1$ for every $t > 0$. By comparing finite-time clusters to the limiting configuration and using unbiased non-percolation at $p = 1/2$, they proved~\cite[(1.11)]{AB20}
+\[
+  \frac{1}{2} \le p_c^\infty \le \lim_{t \to \infty} p_c(t),
+\]
+and conjectured equality in the second inequality~\cite[Conjecture~1.5]{AB20}. They also asked whether $\eta_\infty^p$ can percolate at its critical density $p = p_c^\infty$. Subsequently, Alves and Baldasso~\cite{AB22} established sharp thresholds for finite-time box crossings via the OSSS inequality and conjectured that $\lim_{t \to \infty} p_c(t) = 1/2$.
+
+In this paper we settle both questions of Amir and Baldasso~\cite{AB20}: Theorem~\ref{thm:threshold-equality} proves $p_c^\infty = \lim_{t \to \infty} p_c(t)$, and Theorem~\ref{thm:critical} proves that $\eta_\infty^p$ has no infinite nearest-neighbor $1$-component at $p = p_c^\infty$. The key quantitative ingredient is a polynomial spatial decoupling bound (Proposition~\ref{prop:biased-mixing}) valid uniformly over compact subsets of $(1/2, 1)$ and over all horizons $\tau \in [0, \infty]$, which also yields continuity of finitely supported limiting probabilities on $(1/2, 1)$ and gives correlation decay of the kind assumed in general criteria for planar percolation at criticality~\cite{B26} (see Remark~\ref{rem:criterion}). The conjecture of Alves and Baldasso~\cite{AB22} that the common threshold equals $1/2$ remains open.
+
+\paragraph{Idea of the proof.} In an initially alternating unit square the first corner to flip decides which diagonal pair stays connected. Adding that diagonal turns the question whether the $1$-spins percolate at time $\tau$ into the question whether the \emph{initial} $1$-spins percolate on a random graph that grows with $\tau$ (Theorem~\ref{thm:initial-enhancement}). For $p>1/2$ long paths of $0$-spins in this graph are unlikely, with a polynomial bound that does not depend on $\tau$. Hence the spins in a box are determined, with high probability, by the inputs close to it, uniformly in $\tau$. This uniformity gives a renormalization inequality for the probability that $0$-spins cross an annulus, and that inequality can be started from the limiting configuration and applied at a large finite time.
+
+Figure~\ref{fig:snapshots} shows one run of the dynamics. Section~\ref{sec:enhancement} builds the enhancement graph, Section~\ref{sec:decoupling} proves the bounds on minority arms and the decoupling estimate, Section~\ref{sec:critical} proves the two theorems, Section~\ref{sec:sim} shows finite-size simulations, and Section~\ref{sec:open} lists open problems.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/snapshots.pdf}
+\caption{One run on a $96\times96$ torus with $p=0.55$; spin $1$ is dark. The configuration freezes after finitely many flips.}
+\label{fig:snapshots}
+\end{figure}
+
+\subsection{Basic properties and notation}
+
+\phantomsection\label{nd:3}Throughout the paper we measure distances on $\ZZ^2$ in the sup norm $\|\cdot\|_\infty$ and write $B_r(x) := x + [-r, r]^2$ for the integer box of radius $r \ge 0$ centered at $x$. A \emph{nearest-neighbor step} joins vertices at $\ell_1$-distance $1$; a \emph{star step} joins distinct vertices at $\ell_\infty$-distance $1$. The inner vertex boundary of $B_r(x)$ is $\partial B_r(x) := \{y \in B_r(x) : \|y - x\|_\infty = r\}$.
+
+A finite monochromatic set $S \subset \ZZ^2$ in which every vertex has at least two nearest neighbors in $S$ retains its spin forever: any hypothetical first effective flip inside $S$ would see at least two nearest neighbors of its old spin, contradicting the strict-majority update rule. In particular, every monochromatic $2 \times 2$ unit square is permanent. Coupling distinct initial configurations (or fixed boundary conditions) with common Poisson clocks preserves pointwise order, so the dynamics is attractive. By Harris's theorem for attractive single-site jump processes~\cite[Theorem~2.3 and Proposition~2.4]{AB20}, the law of $\eta_t^p$ is positively associated for every finite $t \ge 0$; passage to the limit via almost-sure fixation gives positive association of $\eta_\infty^p$ on all increasing cylinder events. At every horizon $\tau \in [0, \infty]$, the configuration $\eta_\tau^p$ is a translation- and $D_4$-equivariant measurable factor of the i.i.d.\ site inputs $(\eta_0^p(x), \mathcal{P}_x)_{x \in \ZZ^2}$, so its law is invariant under all symmetries of $\ZZ^2$ and ergodic under every nonzero translation.
+
+Almost surely, no two distinct sites ring simultaneously. \phantomsection\label{nd:4}Fixation follows from the disagreement-edge count: for any edge $e = \{u, v\}$ let $D_t(e) := \ind\{\eta_t^p(u) \ne \eta_t^p(v)\}$. Each effective flip at a site $x$ decreases the number of disagreeing edges incident to $x$ by at least $2$ (from $3$ to $1$, or from $4$ to $0$). On any bounded interval $[0, t]$, write $D_t(e) - D_0(e) = \Delta_t^{(u)}(e) + \Delta_t^{(v)}(e)$, where $\Delta_t^{(u)}(e)$ sums the jumps of $D_s(e)$ caused by effective flips at $u$. Each endpoint contribution is bounded in absolute value by the Poisson ring count on $[0, t]$ and is therefore integrable. By translation invariance, $\EE[\Delta_t^{(v)}(\{0, v\})] = \EE[\Delta_t^{(0)}(\{-v, 0\})]$ for every $v \sim 0$, so summing over the four neighbors of the origin yields
+\[
+  0 \le \sum_{v \sim 0} \EE[D_t(\{0, v\})] = \sum_{v \sim 0} \EE[D_0(\{0, v\})] + 2\,\EE\Bigl[\sum_{v \sim 0} \Delta_t^{(0)}(\{0, v\})\Bigr] \le 8p(1 - p) - 4\,\EE[N_t(0)],
+\]
+where $N_t(0)$ is the number of effective flips at $0$ during $(0, t]$. Thus $\EE[N_t(0)] \le 2p(1 - p)$ for all $t \ge 0$, and monotone convergence gives $\EE[N_\infty(0)] \le 2p(1 - p) < \infty$, hence almost-sure fixation at every vertex.
+
+\phantomsection\label{nd:5}We also use the standard graphical ring-chain bound. Fix a starting vertex $x_0 \in \ZZ^2$, a finite time horizon $T > 0$, and an integer $k \ge 1$. Consider sequences of sites $(x_1, \dots, x_k)$ with $\|x_i - x_{i-1}\|_\infty \le 2$ for $1 \le i \le k$ (allowing repeated sites) together with strictly ordered ring times $0 < t_1 < \dots < t_k \le T$ (or $T \ge t_1 > \dots > t_k > 0$) with $t_i \in \mathcal{P}_{x_i}$. Because strict ordering enforces distinct times whenever a site is repeated, the factorial moment measures of independent rate-one Poisson processes imply that the expected number of such ring tuples for a fixed site sequence is $\int_{0 < t_1 < \dots < t_k \le T} dt_1 \cdots dt_k = T^k / k!$. Since $|B_2(0)| = 25$, summing over the $25^k$ site sequences and applying Markov's inequality bounds the probability of any length-$k$ chain starting from $x_0$ in $(0, T]$ by $(25T)^k / k!$. By the first Borel--Cantelli lemma and countability of $\ZZ^2 \times \NN$, there is a full-measure event $\Omega_0$ on which: (i) no two sites ring simultaneously, (ii) every site flips finitely many times, and (iii) for every finite set $F \subset \ZZ^2$ and every integer $T \ge 1$, there is no arbitrarily long strictly increasing or strictly decreasing ring chain in $(0, T]$ starting in $F$ with steps of sup-norm length at most $2$. In particular, the infinite-volume dynamics is well-defined on $\Omega_0$.
+
+\section{An initial enhancement representation}\label{sec:enhancement}
+
+\phantomsection\label{nd:6}Fix a horizon $\tau \in [0, \infty]$. On $\Omega_0$, we define a random graph $\cG_\tau$ on vertex set $\ZZ^2$ from the initial configuration $\eta_0$ and the clocks up to $\tau$ as follows. Retain every nearest-neighbor edge of $\ZZ^2$. For each $2 \times 2$ unit plaquette $Q$ that is \emph{initially alternating} (one diagonal has initial spin $1$ and the other has initial spin $0$) and experiences at least one effective flip at some finite time $t \le \tau$, add the diagonal edge joining the two corners of $Q$ whose initial spin is opposite to the initial spin of the first corner of $Q$ to flip (Figure~\ref{fig:rule}). If an initially alternating plaquette never has an effective flip in $(0, \tau]$ (even when $\tau = \infty$), add no diagonal in $Q$. Monochromatic components in $\cG_\tau$ use only vertices of the specified spin.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.5,one/.style={circle,fill=black,draw=black,inner sep=2.6pt},zero/.style={circle,fill=white,draw=black,inner sep=2.6pt}]
+\begin{scope}
+\draw[gray] (0,0) rectangle (1,1);
+\draw[very thick,orange!80!black] (0,0)--(1,1);
+\node[one] at (0,0) {}; \node[one] at (1,1) {};
+\node[zero] at (1,0) {}; \node[zero] at (0,1) {};
+\draw[thick,blue!70!black] (1,0) circle (0.17);
+\node[below right] at (1.05,-0.05) {$w$};
+\node at (0.5,-0.55) {(a) $\eta_0(w)=0$};
+\end{scope}
+\begin{scope}[xshift=2.8cm]
+\draw[gray] (0,0) rectangle (1,1);
+\draw[very thick,orange!80!black] (1,0)--(0,1);
+\node[one] at (0,0) {}; \node[one] at (1,1) {};
+\node[zero] at (1,0) {}; \node[zero] at (0,1) {};
+\draw[thick,blue!70!black] (0,0) circle (0.17);
+\node[below left] at (-0.05,-0.05) {$w$};
+\node at (0.5,-0.55) {(b) $\eta_0(w)=1$};
+\end{scope}
+\end{tikzpicture}
+\caption{The diagonal added in an initially alternating plaquette. Filled vertices have initial spin $1$, open ones initial spin $0$, and $w$ (circled) is the first corner to flip. The added edge (thick) joins the two corners whose initial spin differs from that of $w$.}
+\label{fig:rule}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figs/enhanced.pdf}
+\caption{Left: initial spins on a $14\times14$ window of a simulation, with the nearest-neighbor bonds between $1$-sites and the diagonals of $\cG_\infty$ between $1$-sites (orange). Right: the limiting spins and the nearest-neighbor bonds between $1$-sites. The window is a full torus; bonds that wrap around are not drawn.}
+\label{fig:enhanced}
+\end{figure}
+
+A fundamental observation governs alternating plaquettes: \emph{a plaquette can never become alternating through an effective flip.} Indeed, if an effective flip at a corner $x$ (from $1 - s$ to $s$) produced an alternating plaquette immediately after the flip, then immediately before the flip both nearest neighbors of $x$ inside that plaquette would have held spin $1 - s$, leaving at most two neighbors of spin $s$ and making the flip impossible. Consequently, on $\Omega_0$, any plaquette that is alternating at a time $t \in [0, \infty]$ was initially alternating and has experienced no effective flip in $(0, t]$.
+
+\begin{lemma}\label{lem:initial-enhancement}
+On $\Omega_0$, the following hold for every horizon $\tau \in [0, \infty]$:
+\begin{enumerate}
+  \item At time $\tau$, monochromatic connectivity in either spin on $\cG_\tau$ coincides with nearest-neighbor monochromatic connectivity.
+  \item If $\eta_0 \le \tilde{\eta}_0$ pointwise with common Poisson clocks, then any initial $1$-connection in $\cG_\tau(\eta_0)$ is an initial $1$-connection in $\cG_\tau(\tilde{\eta}_0)$.
+  \item During the evolution up to $\tau$ on the fixed graph $\cG_\tau$, an effective flip at a vertex $x$ cannot merge two previously distinct components of its new spin; indeed, all $\cG_\tau$-neighbors of $x$ of its new spin already lie in one monochromatic component of $\cG_\tau|_{B_1(x) \setminus \{x\}}$ just before the flip. Moreover, any path of its old spin passing through $x$ can be rerouted between its two adjacent path vertices (when both exist) inside $B_1(x) \setminus \{x\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), let $\{u, v\}$ be an added diagonal of a plaquette $Q$ in $\cG_\tau$ with $\eta_\tau(u) = \eta_\tau(v) = s$. Since $Q$ had an effective flip at some finite $t_1 \le \tau$, the plaquette observation ensures that $Q$ is never alternating after $t_1$; in particular it is not alternating at time $\tau$ (including at $\tau = \infty$, by fixation of the four corners of $Q$). Hence at least one of the other two corners $w \in Q$ satisfies $\eta_\tau(w) = s$, replacing $\{u, v\}$ by the two nearest-neighbor edges $u$--$w$--$v$.
+
+For~(2), consider any added diagonal $\{u, v\}$ of a plaquette $Q = \{u, v, w_1, w_2\}$ in $\cG_\tau(\eta_0)$ with $\eta_0(u) = \eta_0(v) = 1$ and $\eta_0(w_1) = \eta_0(w_2) = 0$. If $\tilde{\eta}_0(w_i) = 1$ for some $i \in \{1, 2\}$, then $u$--$w_i$--$v$ is a nearest-neighbor initial $1$-path in $\cG_\tau(\tilde{\eta}_0)$. Otherwise $\tilde{\eta}_0(w_1) = \tilde{\eta}_0(w_2) = 0$, so $Q$ is also initially alternating in $\tilde{\eta}_0$ with the same $1$-corners $\{u, v\}$. Let $t_1 \le \tau$ be the first effective flip of $Q$ in $\eta$; by definition of $\cG_\tau(\eta_0)$, it flips one of $w_1, w_2$ (say $w_1$) from $0$ to $1$, while $\eta_t(u) = \eta_t(v) = 1$ for all $t \in [0, t_1]$. By attractiveness, $\tilde{\eta}_t(u) = \tilde{\eta}_t(v) = 1$ throughout $[0, t_1]$ and $\tilde{\eta}_{t_1}(w_1) \ge \eta_{t_1}(w_1) = 1$. Thus the first effective flip of $Q$ in $\tilde{\eta}$ occurs at some time $\tilde{t}_1 \le t_1 \le \tau$ and flips a $0$-corner to $1$, adding the same diagonal $\{u, v\}$ to $\cG_\tau(\tilde{\eta}_0)$.
+
+For~(3), suppose $x$ flips from $1 - s$ to $s$ at time $t \le \tau$. Immediately before the flip (at $t^-$), at least three of the four nearest neighbors of $x$ have spin $s$; they form a cyclically consecutive set (or all four). For any two cyclically consecutive $s$-nearest-neighbors $a, b$ of $x$, let $d$ be the fourth corner of their plaquette $Q = \{x, a, b, d\}$. If $d$ has spin $s$ at $t^-$, then $a$--$d$--$b$ is a nearest-neighbor $s$-path in $B_1(x) \setminus \{x\}$. If $d$ has spin $1 - s$ at $t^-$, then $Q$ is alternating at $t^-$, so by the plaquette observation $Q$ had no earlier effective flip and $t \le \tau$ is its first effective flip (taking $x$ from $1 - s$ to $s$); hence $\{a, b\} \in E(\cG_\tau)$. Furthermore, any diagonal $\cG_\tau$-neighbor $d'$ of $x$ with spin $s$ at $t^-$ shares a plaquette with two nearest neighbors of $x$, at least one of which has spin $s$ (since $x$ has at most one $(1-s)$-nearest-neighbor). Thus all spin-$s$ $\cG_\tau$-neighbors of $x$ belong to a single spin-$s$ component of $\cG_\tau|_{B_1(x) \setminus \{x\}}$ at $t^-$.
+
+For the old spin $1 - s$, consider any diagonal $\cG_\tau$-neighbor $d$ of $x$ having spin $1 - s$ at $t^-$, in a plaquette $Q = \{x, a, b, d\}$. If both $a$ and $b$ had spin $s$ at $t^-$, then $Q$ would be alternating at $t^-$, making $t$ its first effective flip and forcing the added diagonal of $Q$ in $\cG_\tau$ to be $\{a, b\}$ rather than $\{x, d\}$, a contradiction. Therefore at least one of $a, b$ has spin $1 - s$ at $t^-$, and hence equals the unique $(1 - s)$-nearest-neighbor $z$ of $x$ at $t^-$. Consequently, if $x$ has no $(1 - s)$-nearest-neighbor then it has no $(1 - s)$-$\cG_\tau$-neighbor at all; otherwise every $(1 - s)$-$\cG_\tau$-neighbor of $x$ is either $z$ itself or connected to $z$ by a nearest-neighbor edge inside $B_1(x) \setminus \{x\}$. Rerouting any old-spin path through $z$ therefore stays within $B_1(x) \setminus \{x\}$.
+\end{proof}
+
+\begin{theorem}\label{thm:initial-enhancement}
+For every $p \in [0, 1]$ and every horizon $\tau \in [0, \infty]$, the initial $1$-sites percolate on $\cG_\tau$ with positive probability if and only if the time-$\tau$ $1$-sites percolate in nearest-neighbor adjacency with positive probability.
+\end{theorem}
+
+For example, at $\tau=0$ no vertex has flipped, so $\cG_0$ is the square lattice itself and there is nothing to prove. For $\tau>0$ the theorem replaces the spins at time $\tau$, which depend on each other, by the independent initial spins on a graph with some diagonals added (Figures~\ref{fig:rule} and~\ref{fig:enhanced}).
+
+\begin{proof}[Proof of Theorem~\ref{thm:initial-enhancement}]
+The endpoints $p = 0$ and $p = 1$ are immediate, so assume $0 < p < 1$. \phantomsection\label{nd:7}Work on $\Omega_0$ and fix a deterministic cyclic ordering of the four nearest-neighbor directions. Initially label each vertex $x \in \ZZ^2$ by its monochromatic component $L_0(x)$ on the fixed graph $\cG_\tau$ (recording both the component and its spin). For any finite $t \in [0, \tau]$, define $L_t(x)$ recursively: if $x$ has no effective flip in $(0, t]$, set $L_t(x) := L_0(x)$; otherwise let $t_1 \in (0, t]$ be the last effective flip of $x$ in $(0, t]$ and set $L_t(x) := L_{t_1^-}(y)$, where $y$ is the first nearest neighbor of $x$ (in the fixed ordering) holding $x$'s new spin at $t_1^-$. Each recursive step moves to a nearest neighbor at a strictly earlier ring time, so on $\Omega_0$ the recursion terminates in finitely many steps.
+
+We claim that at every finite $t \in [0, \tau]$, every equal-spin edge $\{u, v\} \in E(\cG_\tau)$ satisfies $L_t(u) = L_t(v)$. Suppose to the contrary that $\{u_0, v_0\} \in E(\cG_\tau)$ has $\eta_t(u_0) = \eta_t(v_0) = s$ and $L_t(u_0) \ne L_t(v_0)$. At least one of $u_0, v_0$ must have flipped in $(0, t]$ (otherwise $L_0(u_0) = L_0(v_0)$). Let $t_1 \in (0, t]$ be the last effective flip among $\{u_0, v_0\}$, say at $u_0$. Then $u_0$ flips from $1 - s$ to $s$ at $t_1$, $v_0$ already holds spin $s$ at $t_1^-$, and $L_{t_1}(u_0) = L_{t_1^-}(w)$ for a nearest neighbor $w$ of $u_0$ of spin $s$ at $t_1^-$. By Lemma~\ref{lem:initial-enhancement}(3), $w$ and $v_0$ are joined by a spin-$s$ path in $\cG_\tau|_{B_1(u_0) \setminus \{u_0\}}$ at $t_1^-$. Since $L_{t_1^-}(w) \ne L_{t_1^-}(v_0)$, some edge $\{u_1, v_1\}$ on this path has spin $s$ and distinct labels at $t_1^-$, with $\|u_1 - u_0\|_\infty \le 1$ and $\|v_1 - u_0\|_\infty \le 1$. Repeating this step produces an infinite strictly time-decreasing chain of rings in $(0, t]$ with successive flipped sites at sup-norm distance at most $1 \le 2$, contradicting $\Omega_0$. For $\tau = \infty$, fixation stabilizes $L_t(x)$ to a limit $L_\infty(x)$ at every vertex, preserving $L_\infty(u) = L_\infty(v)$ along every equal-spin edge of $\cG_\infty$.
+
+For the ``if'' direction, suppose $\eta_\tau^p$ has an infinite nearest-neighbor $1$-component; by the label invariant, all its vertices share a single initial $1$-component label $C$. Define a mass transport in which each vertex $x$ whose horizon label $L_\tau(x) = C$ is finite sends mass $1 / |C|$ to each vertex of $C$, and mass $0$ otherwise. This transport is diagonally translation-invariant with total outgoing mass at most $1$ per vertex. By Tonelli's theorem and translation invariance, the expected incoming mass at each vertex is at most $1$, so almost surely no vertex receives infinite incoming mass. Hence no infinite time-$\tau$ component can carry a finite initial label, so $C$ is infinite.
+
+For the ``only if'' direction, call a vertex \emph{permanent} if it belongs to an initially all-$1$ unit square. If initial $1$-sites percolate on $\cG_\tau$ with positive probability, then by countability and translation invariance the origin belongs to an infinite initial enhanced $1$-component with positive probability. Forcing the unit square $\{0, 1\}^2$ initially to $1$ while keeping all other initial spins and all clocks unchanged preserves this infinite connection by Lemma~\ref{lem:initial-enhancement}(2), and yields the exact law conditioned on $\{\eta_0|_{\{0,1\}^2} \equiv 1\}$, which has probability $p^4 > 0$. Thus under the original law, an infinite initial enhanced $1$-component contains a permanent vertex with positive probability. Almost surely every such component contains infinitely many permanent vertices: otherwise each vertex of an infinite component with a positive finite number $k$ of permanent vertices could send mass $1/k$ to each of those permanent vertices, contradicting the same mass-transport bound.
+
+Fix two permanent vertices $u, v$ in such a component and a finite initial $1$-path $\gamma_0$ between them on $\cG_\tau$. For any finite time $T \in [0, \tau]$, let $S_T(\gamma_0)$ be the set of vertices reachable from $\gamma_0$ by strictly time-increasing chains of rings in $(0, T]$ with successive steps of sup-norm distance at most $1$. Each vertex has finitely many rings in $(0, T]$ and finitely many neighbors in $B_1$, so by K\"onig's lemma and $\Omega_0$, $S_T(\gamma_0)$ is finite and hence sees only finitely many rings in $(0, T]$. Starting from $\gamma_0$ and inductively applying Lemma~\ref{lem:initial-enhancement}(3) at each effective $1 \to 0$ flip along the current path (erasing loops; note $u$ and $v$ never flip), the evolving path stays within $S_T(\gamma_0)$ and preserves $1$-connectivity between $u$ and $v$ on $\cG_\tau$ at time $T$. When $\tau < \infty$, Lemma~\ref{lem:initial-enhancement}(1) converts these connections to nearest-neighbor $1$-connections at time $\tau$, showing that $u$ belongs to an infinite nearest-neighbor $1$-component.
+
+When $\tau = \infty$, fix a permanent vertex $u$ in such a component and any radius $R \ge 1$. Choose another permanent vertex $v$ in the same component outside $B_R(u)$. Since every vertex in the finite box $B_{R+1}(u)$ fixates, choose $T < \infty$ after which no vertex in $B_{R+1}(u)$ flips. Take the time-$T$ $1$-path in $\cG_\infty$ from $u$ to $v$ and truncate it at its first vertex outside $B_R(u)$; since every edge of $\cG_\infty$ has sup-norm length $1$, this segment lies entirely in $B_{R+1}(u)$ and persists in $\eta_\infty$. Moreover, if $\{a, b\}$ is an added diagonal on this segment, all four corners of its plaquette lie in the box $B_{R+1}(u)$, so its first effective flip occurred by $T$, and Lemma~\ref{lem:initial-enhancement}(1) replaces $\{a, b\}$ by two nearest-neighbor $1$-edges inside $B_{R+1}(u)$ in $\eta_\infty$. Thus $u$ has nearest-neighbor $1$-paths to $\partial B_{R+1}(u)$ in $\eta_\infty$ for every $R \ge 1$, so its nearest-neighbor $1$-component in $\eta_\infty$ is infinite.
+\end{proof}
+
+Notice that the edge sets of $\cG_\tau$ increase with $\tau$ and satisfy $\bigcup_{t < \infty} \cG_t = \cG_\infty$. In particular, Theorem~\ref{thm:initial-enhancement} immediately recovers the monotonicity $p_c^\infty \le p_c(t_2) \le p_c(t_1)$ for $0 \le t_1 \le t_2 < \infty$.
+
+\begin{proposition}\label{prop:label-autonomy}
+\phantomsection\label{nd:8}On $\Omega_0$, for any horizon $\tau \in [0, \infty]$ and any initial component label $C$ on $\cG_\tau$, the indicator field $\zeta_t(x) := \ind\{L_t(x) = C\}$ evolves for $t \in [0, \tau] \cap [0, \infty)$ according to tie-retaining binary majority dynamics started from $\zeta_0 = \ind_C$ under the same site clocks. If $C$ is finite of size $m$, then its footprint $\bigcup_{t \in [0, \tau]} \{x \in \ZZ^2 : L_t(x) = C\}$ is contained in the coordinate bounding rectangle of $C$ and has cardinality at most $3m$ (Figure~\ref{fig:footprint}).
+\end{proposition}
+
+\begin{proof}
+Let $s \in \{0, 1\}$ be the spin of $C$, and consider a clock ring at site $x$ at time $t \in (0, \tau]$. By the equal-spin-equal-label invariant established in the proof of Theorem~\ref{thm:initial-enhancement}:
+\begin{itemize}
+  \item If $\zeta_{t^-}(x) = 1$, then $\eta_{t^-}(x) = s$, so every nearest neighbor of $x$ of spin $s$ also carries label $C$ while every neighbor of spin $1 - s$ does not. Hence $x$ loses label $C$ on the ring if and only if at most one nearest neighbor has $\zeta_{t^-} = 1$.
+  \item If $\zeta_{t^-}(x) = 0$ and $\eta_{t^-}(x) = s$, then no nearest neighbor of $x$ can carry label $C$ (otherwise $L_{t^-}(x) = C$), and $x$ cannot acquire $C$ on the ring.
+  \item If $\zeta_{t^-}(x) = 0$ and $\eta_{t^-}(x) = 1 - s$, then having at least three nearest neighbors with $\zeta_{t^-} = 1$ forces at least three nearest neighbors of spin $s$, so $x$ flips to $s$ and inherits label $C$. Conversely, if $x$ acquires label $C$, it flips to $s$ and all of its ($\ge 3$) spin-$s$ nearest neighbors share the inherited label $C$, so at least three nearest neighbors have $\zeta_{t^-} = 1$.
+\end{itemize}
+These are exactly the tie-retaining binary majority update rules, and on $\Omega_0$ the finite backward ring cones determine the trajectory uniquely from $\zeta_0 = \ind_C$.
+
+Now suppose $C$ is finite of size $m$, and let $R = [a, b] \times [c, d]$ be its coordinate bounding rectangle. Every vertex outside $R$ has at most one nearest neighbor in $R$, so $\ind_R$ is a static supersolution of binary majority dynamics; attractiveness gives $\zeta_t \le \ind_R$ for all $t \in [0, \tau]$. Because $\zeta_t$ remains supported in the finite set $R$, its total number of disagreeing edges in $\ZZ^2$ starts at most $4m$ and decreases by at least $2$ at every effective flip of $\zeta$. Hence at most $2m$ effective flips (and in particular at most $2m$ acquisitions) can occur, giving footprint size at most $m + 2m = 3m$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.62]
+\fill[blue!12] (-0.5,-0.5) rectangle (4.5,3.5);
+\draw[dashed] (-1.5,-1.5) rectangle (5.5,4.5);
+\draw[thick] (-0.5,-0.5) rectangle (4.5,3.5);
+\foreach \x in {-1,...,5} \foreach \y in {-1,...,4} \fill[gray!60] (\x,\y) circle (0.06);
+\foreach \x/\y in {0/0,1/0,1/1,2/1,3/2,4/3} \fill (\x,\y) circle (0.17);
+\draw[thick] (0,0)--(1,0)--(1,1)--(2,1)--(3,2)--(4,3);
+\node[right] at (5.7,3.2) {bounding rectangle of $C$};
+\node[right] at (5.7,1.8) {one-site margin};
+\draw[->] (5.7,3.2)--(4.55,2.9);
+\draw[->] (5.7,1.8)--(5.2,1.8);
+\end{tikzpicture}
+\caption{An initial component $C$ of $\cG_\tau$ (black vertices), with diagonals. The label $C$ never leaves the bounding rectangle of $C$ (shaded) and is carried by at most $3|C|$ vertices.}
+\label{fig:footprint}
+\end{figure}
+
+\begin{lemma}\label{lem:footprint-near-seed}
+On $\Omega_0$, every vertex that ever carries a finite initial component label $C$ of $\cG_\tau$ lies within sup-norm distance $1$ of $C$.
+\end{lemma}
+
+\begin{proof}
+If $\|x - y\|_\infty \ge 2$ for every $y \in C$, then every corner $z$ of the unit square $Q_x := x + \{0, 1\}^2$ satisfies $\|z - y\|_\infty \ge 1$, so $\zeta_0 = \ind_C$ vanishes identically on $Q_x$. By Proposition~\ref{prop:label-autonomy} and permanence of monochromatic $0$-unit squares, $\zeta_t(x) = 0$ for all $t \in [0, \tau]$.
+\end{proof}
+
+\section{Polynomial minority bounds and spatial decoupling}\label{sec:decoupling}
+
+\phantomsection\label{nd:13}For $s \in \{0, 1\}$, $\tau \in [0, \infty]$, and $R \ge 1$, let $J_{s, \tau}(R)$ be the event that there is an initial enhanced $s$-path on $\cG_\tau$ inside $B_{2R}(0)$ joining $B_R(0)$ to $\partial B_{2R}(0)$. Write $\PP_a^{(s)}$ for the law with initial density $a$ of spin $s$, and set $\rho(p) := \min(p, 1 - p)$.
+
+For a positive integer $N$, consider the square torus $\TT_N := (\ZZ / N\ZZ)^2$, equipped with the torus sup-norm distance $d_{\TT_N}(x, y) := \min\{\|\tilde{x} - \tilde{y}\|_\infty : \tilde{x}, \tilde{y} \text{ lifts of } x, y \text{ to } \ZZ^2\}$. Majority dynamics, initial enhancements, and component labels on $\TT_N$ are defined by the same local rules; whenever $N \ge 3$, every vertex has four distinct nearest neighbors and every unit plaquette has four distinct corners, so Lemma~\ref{lem:initial-enhancement} holds verbatim on $\TT_N$. Because $\TT_N$ has $2N^2$ edges and each effective flip decreases the number of disagreeing edges by at least $2$, at most $N^2$ effective flips occur and the torus dynamics absorbs in finite time almost surely. We specialize below to side lengths $N = 120h$ ($h \ge 1$).
+
+\begin{lemma}\label{lem:torus-influence}
+\phantomsection\label{nd:9}There exists an absolute constant $c > 0$ such that for every $N \ge 3$, every horizon $\tau \in [0, \infty]$, and every translation-invariant increasing event $A \subset \{0, 1\}^{\TT_N}$ that is false on the all-$0$ configuration and true on the all-$1$ configuration, the probability $F(p) := \PP_p(\eta_\tau \in A)$ on $\TT_N$ satisfies
+\[
+  F'(p) \ge c\,\rho(p)^3\, F(p)(1 - F(p)) \log N \qquad (0 < p < 1).
+\]
+\end{lemma}
+
+\begin{proof}
+\phantomsection\label{nd:10}View the torus process as a function of the $N^2$ i.i.d.\ site inputs $X_x := (\eta_0(x), \mathcal{P}_x)$ ($x \in \TT_N$), and write $\tilde{A} := \{\eta_\tau \in A\}$ in this product probability space. Fix $x \in \TT_N$ and let $Q_x := x + \{0, 1\}^2 \subset \TT_N$ be the unit square anchored at $x$. Given the complementary inputs $\psi := X_{\TT_N \setminus \{x\}}$, form the two configurations $\eta^{(0)}_\tau(\psi)$ and $\eta^{(1)}_\tau(\psi)$ by clamping the initial spins on $Q_x$ to all $0$ and all $1$, respectively, while keeping the remaining initial spins and clocks off $Q_x$. Because $Q_x$ is permanent in both clamped processes, neither $\eta^{(0)}_\tau(\psi)$ nor $\eta^{(1)}_\tau(\psi)$ depends on $X_x = (\eta_0(x), \mathcal{P}_x)$. For almost every $\psi$, for almost every $X_x$ (avoiding simultaneous rings), attractiveness and monotonicity of $A$ give
+\[
+  \ind_A(\eta^{(0)}_\tau(\psi)) \le \ind_{\tilde{A}}(\psi, X_x) \le \ind_A(\eta^{(1)}_\tau(\psi)).
+\]
+Consequently, the conditional nonconstant-fibre influence $I_{\tilde{A}}(x) := \PP(0 < \PP(\tilde{A} \mid X_{\TT_N \setminus \{x\}}) < 1)$ satisfies
+\[
+  I_{\tilde{A}}(x) \le \PP\bigl(\eta^{(0)}_\tau \notin A,\ \eta^{(1)}_\tau \in A\bigr).
+\]
+Under the full clock schedule $\mathcal{P}$, interpolate the four initial spins of $Q_x$ from all $0$ to all $1$ one site at a time. At step $k \in \{1, 2, 3, 4\}$ (flipping $v_k \in Q_x$), the remaining three bits of $Q_x$ are prescribed independently of the jump event and occur with probability $p^{k-1}(1 - p)^{4 - k} \ge \rho(p)^3$, so
+\[
+  I_{\tilde{A}}(x) \le \rho(p)^{-3} \sum_{v \in Q_x} \PP(v \text{ is initially pivotal for } \tilde{A}).
+\]
+Summing over $x \in \TT_N$ counts each $v \in \TT_N$ in four anchored squares, yielding
+\[
+  S := \sum_{x \in \TT_N} I_{\tilde{A}}(x) \le 4\rho(p)^{-3} \sum_{v \in \TT_N} \PP(v \text{ is initially pivotal for } \tilde{A}) = 4\rho(p)^{-3} F'(p).
+\]
+Here finite Russo's formula holds for every $\tau \in [0, \infty]$ because $F(p)$ is a polynomial in $p$ (conditional on $\mathcal{P}$, which absorbs for all $2^{N^2}$ initial states simultaneously almost surely, $\sigma \mapsto \ind_A(\eta_\tau(\sigma, \mathcal{P}))$ is monotone).
+
+The unanimous configurations ensure $p^{N^2} \le F(p) \le 1 - (1 - p)^{N^2}$, so $0 < F(p) < 1$. By translation invariance, all $N^2$ site-input influences are equal ($I_{\tilde{A}}(x) = S / N^2$). By the general product-space influence inequality of Grimmett, Janson, and Norris~\cite[Theorem~2.3 and~(2.3)]{GJN16}, there is an absolute constant $c_0 > 0$ such that $S \ge c_0 F(p)(1 - F(p)) \log(N^2)$ (directly from~(2.3), or from Theorem~2.3 by splitting $S \le N$ and $S > N$). Combining the two inequalities yields the claim with $c = c_0 / 2$.
+\end{proof}
+
+\begin{lemma}\label{lem:torus-minority}
+For every fixed initial density $0 < a < 1/2$, there exist constants $C_a, c_a > 0$ such that, uniformly over all horizons $\tau \in [0, \infty]$ and all integers $h \ge 1$, the probability on $\TT_{120h}$ that there exists an initial enhanced component of that spin of torus diameter at least $4h$ is at most $C_a h^{-c_a}$. The same bound holds for nearest-neighbor components at time $\tau$.
+\end{lemma}
+
+\begin{proof}
+\phantomsection\label{nd:11}By spin exchange, take the spin of interest to be $1$ with initial density $a \in (0, 1/2)$, and put $N = 120h$. Let $W_H$ be the event that at time $\tau$ there exists a closed nearest-neighbor $1$-walk on $\TT_N$ whose lift to $\ZZ^2$ has displacement $(N, 0)$. This event is increasing, translation-invariant, false on all $0$, and true on all $1$. Let $W_V^{(0)}$ be the event of a closed nearest-neighbor $0$-walk at time $\tau$ whose lift has displacement $(0, N)$. At $p = 1/2$, $90^\circ$ rotation and spin exchange give $\PP_{1/2}(W_H) = \PP_{1/2}(W_V^{(0)})$. Moreover, $W_H$ and $W_V^{(0)}$ are disjoint: in the planar embedding of $\TT_N$ in $\RR^2 / (N\ZZ)^2$, nearest-neighbor edges intersect only at vertices, so vertex-disjoint closed walks would have disjoint images on the torus, contradicting that their homology classes $(1, 0)$ and $(0, 1)$ have algebraic intersection number $1$. Hence $\PP_{1/2}(W_H) \le 1/2$. Writing $F(p) = \PP_p(W_H)$ and integrating Lemma~\ref{lem:torus-influence} in log odds from any fixed $q \in (0, 1/2)$ to $1/2$ gives
+\[
+  \log \frac{F(q)}{1 - F(q)} \le \log \frac{F(1/2)}{1 - F(1/2)} - c q^3 \Bigl(\frac{1}{2} - q\Bigr) \log N \le -c q^3 \Bigl(\frac{1}{2} - q\Bigr) \log N,
+\]
+whence $\PP_q(W_H) \le N^{-c q^3 (1/2 - q)}$ uniformly over $\tau \in [0, \infty]$.
+
+Now lift the torus configuration $\eta_\tau$ periodically to $\tilde{\eta}_\tau$ on $\ZZ^2$, and declare a nearest-neighbor bond $\{u, v\}$ open if $\tilde{\eta}_\tau(u) = \tilde{\eta}_\tau(v) = 1$. Since $\eta_\tau$ on $\TT_N$ is positively associated~\cite[Theorem~2.3]{AB20} (passing to $\tau = \infty$ by finite absorption) and invariant under the symmetries of $\TT_N$, the lifted bond law is invariant under all symmetries of $\ZZ^2$ and positively associated. For any rectangle of width at least $1$, open bond crossings coincide with nearest-neighbor $1$-site crossings. Let $e$ denote the probability of a horizontal $1$-crossing of $[0, h] \times [0, 4h]$ under the lift. For $h \ge 6$, put $m := \lfloor h / 2 \rfloor \ge 3$, so that $2m \le h$ and $12m \ge 5h > 4h$. Then any horizontal crossing of $[0, h] \times [0, 4h]$ contains a horizontal crossing of $[0, 2m] \times [0, 12m]$ (a translate of $[-m, m] \times [-6m, 6m]$), while any horizontal crossing of $[-6m, 6m] \times [-m, m]$ contains a horizontal crossing of $[0, 5h] \times [0, h]$. By the universal crossing comparison of K\"ohler-Schindler and Tassion~\cite[Theorem~1]{KST23} at aspect ratio $\rho = 6$, there is a universal homeomorphism $\psi_6 : [0, 1] \to [0, 1]$ (with $\psi_6(0) = 0$) such that
+\[
+  \PP(\text{horizontal } 1\text{-crossing of } [0, 5h] \times [0, h]) \ge \psi_6(e) \qquad (h \ge 6).
+\]
+
+Consider the $30$ horizontal strips $S_i := [4ih, (4i + 5)h] \times [0, h]$ and the $30$ vertical overlap squares $O_i := [(4i + 4)h, (4i + 5)h] \times [0, h]$ for $0 \le i < 30$. By square restriction and $90^\circ$ rotation, each vertical crossing of $O_i$ also has probability at least $\psi_6(e)$. Note that $O_{29} = [120h, 121h] \times [0, h] = ([0, h] \times [0, h]) + (N, 0)$ is the overlap of $S_{29}$ and $S_0 + (N, 0)$. When all $30$ horizontal strip crossings $\alpha_i$ and $30$ vertical overlap crossings $\beta_i$ occur, define $\alpha_{30} := \alpha_0 + (N, 0)$ and $\beta_{-1} := \beta_{29} - (N, 0)$ by $(N, 0)$-periodicity. By planarity, $\alpha_0$ meets $\beta_{-1}$ at some vertex $v_0 \in [0, h]^2$, so $\alpha_{30}$ meets $\beta_{29}$ at $v_0 + (N, 0)$; similarly $\beta_i$ meets both $\alpha_i$ and $\alpha_{i+1}$ inside $O_i$ for each $0 \le i < 30$. Concatenating the resulting subpaths yields a nearest-neighbor $1$-walk in $\ZZ^2$ from $v_0$ to $v_0 + (N, 0)$, which projects to a closed walk in $W_H$. Positive association therefore gives $\psi_6(e)^{60} \le \PP_q(W_H) \le (120h)^{-c q^3 (1/2 - q)}$ for $h \ge 6$, so $e \to 0$ as $h \to \infty$ uniformly in $\tau \in [0, \infty]$.
+
+Next, suppose $\eta_\tau$ on $\TT_N$ has a nearest-neighbor $1$-component of torus diameter at least $4h$, and choose two of its vertices $u, v$ with $d_{\TT_N}(u, v) \ge 4h$. Lift a connecting $1$-path to a path $\tilde{\gamma}$ in $\ZZ^2$ from $\tilde{u}$ to $\tilde{v}$, so $\|\tilde{v} - \tilde{u}\|_\infty \ge 4h$. Pick a mesh-$h$ center $z \in (h\ZZ)^2$ with $\tilde{u} \in B_h(z)$; then $\|\tilde{v} - z\|_\infty \ge 3h > 2h$. Taking the prefix of $\tilde{\gamma}$ up to its first hit on $\partial B_{2h}(z)$ and then the suffix from the last visit to the parallel line at distance $h$ from $z$ gives a short-direction $1$-crossing of one of the four rotations of $z + [h, 2h] \times [-2h, 2h]$. Since there are $120^2$ centers modulo $N$, a union bound gives
+\[
+  \PP_q(\exists \text{ torus NN } 1\text{-component of diameter} \ge 4h) \le 4 \cdot 120^2 e \xrightarrow{h \to \infty} 0
+\]
+uniformly in $\tau \in [0, \infty]$.
+
+Let $A_{\mathrm{diam}}$ denote this diameter event; it is increasing, translation-invariant, false on all $0$, and true on all $1$ (since $\mathrm{diam}(\TT_{120h}) = 60h \ge 4h$). Fix $b \in (a, 1/2)$ and choose $h_0$ so large that $\PP_b(A_{\mathrm{diam}}) \le 1/2$ for all $h \ge h_0$ and all $\tau \in [0, \infty]$. Applying Lemma~\ref{lem:torus-influence} to $A_{\mathrm{diam}}$ and integrating in log odds from $a$ to $b$ yields $\PP_a(A_{\mathrm{diam}}) \le (120h)^{-c a^3 (b - a)}$ for all $h \ge h_0$, uniformly in $\tau$; adjusting the prefactor covers $1 \le h < h_0$.
+
+Finally, to bound initial enhanced components at density $a$, fix $b \in (a, 1/2)$ and couple $\eta_0^a \le \eta_0^b$ on $\TT_N$ by independently flipping each initially $0$ site of $\eta_0^a$ to $1$ with probability $\delta := (b - a)/(1 - a)$, using common clocks $\mathcal{P}$. Conditional on $(\eta_0^a, \mathcal{P})$, whenever $\cG_\tau^a$ contains an initial enhanced $1$-component of torus diameter at least $4h$, select a deterministic pair $(u, v)$ in that component with $d_{\TT_N}(u, v) \ge 4h$. Setting both anchored unit squares $Q_u, Q_v$ to $1$ in $\eta_0^b$ has conditional probability at least $\delta^8$. On this event, $u$ and $v$ remain initially enhanced $1$-connected in $\cG_\tau^b$ by Lemma~\ref{lem:initial-enhancement}(2), remain connected on $\cG_\tau^b$ through the finitely many torus flips up to $\tau$ (including absorption when $\tau = \infty$) by Lemma~\ref{lem:initial-enhancement}(3) since $u$ and $v$ are permanent, and are nearest-neighbor $1$-connected at time $\tau$ by Lemma~\ref{lem:initial-enhancement}(1). Thus the initial enhanced diameter event at $a$ has probability at most $\delta^{-8} \PP_b(A_{\mathrm{diam}}) \le C_a h^{-c_a}$ uniformly in $\tau$.
+\end{proof}
+
+\begin{lemma}\label{lem:embed-enhancement}
+\phantomsection\label{nd:12}Fix $\tau \in [0, \infty]$ and let $C$ be a finite initial enhanced $1$-component of $\cG_\tau$ on $\ZZ^2$ (on $\Omega_0$). Suppose its coordinate bounding rectangle $R$ together with a one-site margin $R^{+1}$ embeds without identifications in a torus $\TT_N$, and copy the lattice initial spins and clocks from $R^{+1}$ to its image in $\TT_N$ (with arbitrary inputs on the remaining torus sites, avoiding simultaneous rings). Then the copy $\bar{C}$ of $C$ is contained in a single initial enhanced $1$-component of $\TT_N$ at the same horizon $\tau$.
+\end{lemma}
+
+\begin{proof}
+Because $R^{+1}$ embeds injectively in $\TT_N$, the side lengths of $R$ are at most $N - 3$, so no vertex in $\TT_N \setminus \bar{R}$ has more than one nearest neighbor in $\bar{R}$. Run the binary majority dynamics $\bar{\zeta}_t$ on $\TT_N$ from initial state $\bar{\zeta}_0 := \ind_{\bar{C}}$ under the torus clocks $\bar{\mathcal{P}}$. Since $\ind_{\bar{R}}$ is a static supersolution on $\TT_N$, $\bar{\zeta}_t$ remains supported inside $\bar{R}$ for all $t \in [0, \tau]$, and coincides on $\bar{R} \cong R$ with the autonomous lattice indicator process $\zeta_t = \ind\{L_t(\cdot) = C\}$ of Proposition~\ref{prop:label-autonomy} under the common clocks on $R$.
+
+Consider any edge $\{u, v\}$ of $\cG_\tau$ with $u, v \in C$. Nearest-neighbor edges map directly to nearest-neighbor edges inside $\bar{C}$. If $\{u, v\}$ is an added diagonal of an initially alternating plaquette $Q = \{u, v, w_1, w_2\}$, then $Q \subset R$ because $R$ is a rectangle containing $u$ and $v$. Let $t_1 \le \tau$ be the first effective flip of $Q$ in the lattice process $\eta$, say at $w_1$ flipping from $0$ to $1$. For all $t \in [0, t_1)$, $u$ and $v$ remain spin $1$ with label $C$ ($\zeta_t = 1$) while $w_1$ and $w_2$ remain spin $0$ ($\zeta_t = 0$). At time $t_1$, $w_1$ flips to $1$ and inherits the common label $C$ of its spin-$1$ neighbors $u, v$, so $\zeta_{t_1}(w_1) = 1$. Hence $\bar{Q}$ has the exact same first effective flip at time $t_1 \le \tau$ in the torus indicator process $\bar{\zeta}$, adding the diagonal $\{\bar{u}, \bar{v}\}$ to $\cG_\tau(\bar{\zeta}_0, \bar{\mathcal{P}})$. Thus $\bar{C}$ is initially $1$-connected in $\cG_\tau(\bar{\zeta}_0, \bar{\mathcal{P}})$. Since $\bar{\zeta}_0 = \ind_{\bar{C}} \le \bar{\eta}_0$ pointwise on $\TT_N$ under the common torus clocks $\bar{\mathcal{P}}$, Lemma~\ref{lem:initial-enhancement}(2) on $\TT_N$ places $\bar{C}$ inside a single initial enhanced $1$-component of $\TT_N$.
+\end{proof}
+
+\begin{theorem}\label{thm:poly-annulus}
+For every spin $s \in \{0, 1\}$ and every initial spin-$s$ density $0 \le a < 1/2$, there exist constants $C, c > 0$ such that
+\[
+  \sup_{\tau \in [0, \infty]} \PP_a^{(s)}\bigl(J_{s, \tau}(R)\bigr) \le C R^{-c} \qquad (R \ge 1).
+\]
+\end{theorem}
+
+\begin{proof}
+By spin exchange, set $s = 1$; the case $a = 0$ is trivial, so assume $0 < a < 1/2$. At $p = 1/2$, for every $\tau \in [0, \infty]$ the law of $\eta_\tau^{1/2}$ is invariant under all lattice symmetries and spin exchange, ergodic under coordinate translations, and positively associated, so it has no infinite nearest-neighbor $1$-cluster almost surely~\cite[discussion following~(1.11)]{AB20} (by~\cite{GKR88}, an infinite $1$-cluster would force all $0$-clusters to be finite, contradicting spin-exchange symmetry). By monotonicity and Theorem~\ref{thm:initial-enhancement}, every initial enhanced $1$-component of $\cG_\tau$ at density $a < 1/2$ is almost surely finite.
+
+Assume $R \ge 16$ and set $h_j := 2^j \lfloor R / 8 \rfloor$ for $j \ge 0$. Then $h_0 \ge 2$ and $8 h_0 \le R \le 8 h_0 + 7$, so the half-open intervals $[16 h_j, 32 h_j)$ ($j \ge 0$) cover all integers $M \ge 2R$. On the event $J_{1, \tau}(R)$, there is a finite initial enhanced $1$-component $C$ meeting $B_R(0)$ with $M := \max_{x \in C} \|x\|_\infty \ge 2R$. Suppose $M \in [16 h_j, 32 h_j)$. Then $C$'s bounding rectangle plus one-site margin lies in $B_{32 h_j}(0) \subset B_{32 h_j + 1}(0)$, whose side length $64 h_j + 3$ is strictly less than $120 h_j$ (since $h_j \ge 2$). Couple the lattice inputs on the deterministic box $B_{32 h_j + 1}(0)$ to the corresponding sites of $\TT_{120 h_j}$, and fill the remaining torus sites with independent i.i.d.\ inputs at density $a$. Because the copied box is deterministic, the torus carries its exact unconditioned product input law. By Lemma~\ref{lem:embed-enhancement}, the copy of $C$ lies inside one initial enhanced $1$-component of $\TT_{120 h_j}$. Picking $u \in C \cap B_R(0)$ and $v \in C$ with $\|v\|_\infty = M$, we have
+\[
+  \|v - u\|_\infty \ge M - R \ge 16 h_j - (8 h_j + 7) = 8 h_j - 7 \ge 4 h_j
+\]
+and for each coordinate $i \in \{1, 2\}$,
+\[
+  |v_i - u_i| \le M + R \le (32 h_j - 1) + (8 h_j + 7) = 40 h_j + 6 < 60 h_j = \frac{120 h_j}{2},
+\]
+so $d_{\TT_{120 h_j}}(\bar{u}, \bar{v}) = \|v - u\|_\infty \ge 4 h_j$. By Lemma~\ref{lem:torus-minority}, the probability that such a component occurs in range $j$ is at most $C_a h_j^{-c_a}$, uniformly in $\tau$. Summing over $j \ge 0$ gives
+\[
+  \PP_a^{(1)}\bigl(J_{1, \tau}(R)\bigr) \le \sum_{j = 0}^\infty C_a h_j^{-c_a} = \frac{C_a}{1 - 2^{-c_a}} \lfloor R / 8 \rfloor^{-c_a} \le C R^{-c_a}.
+\]
+Increasing $C$ covers $1 \le R < 16$.
+\end{proof}
+
+\begin{lemma}\label{lem:biased-local}
+\phantomsection\label{nd:14}Fix $1/2 < p < 1$, an integer $r \ge 1$, and a site $z \in \ZZ^2$. Couple the infinite-lattice trajectory $\eta_t$ with the finite-box trajectory $\eta_t^+$ in $B_{6r}(z)$ with exterior fixed permanently to $1$, using the same initial spins and clocks inside $B_{6r}(z)$ (Figure~\ref{fig:local}). There exist constants $C, c > 0$, depending only on $p$, such that
+\[
+  \PP\bigl(\exists t \in [0, \infty],\, \exists x \in B_{2r}(z) : \eta_t(x) \ne \eta_t^+(x)\bigr) \le C r^{-c}.
+\]
+\end{lemma}
+
+\begin{proof}
+By attractiveness, $\eta_t \le \eta_t^+$ for all $t \in [0, \infty]$, so any discrepancy has $\eta_t(x) = 0$ and $\eta_t^+(x) = 1$. Label $\eta_t$ using its horizon-infinity enhancement graph $\cG_\infty$; since $1 - p < 1/2$, every initial $0$-label is almost surely finite. Both $\eta_t$ (on the finite box $B_{2r}(z)$) and $\eta_t^+$ (finite volume) fixate, so a discrepancy at $t = \infty$ implies a discrepancy at some finite time $T < \infty$.
+
+Fix a finite time $T$ and a $0$-label $\ell$ that appears on some discrepant site inside $B_{6r}(z)$ during $(0, T]$. Because $B_{6r}(z)$ has finitely many clock rings in $(0, T]$ and no initial discrepancies, let $t^* \in (0, T]$ be the earliest time at which some site $x \in B_{6r}(z)$ is discrepant with $L_{t^*}(x) = \ell$. Then $x$ rings at $t^*$. Notice that $x$ cannot already be discrepant at $t^{*-}$: if $\eta_{t^{*-}}(x) = 0$ and $\eta^+_{t^{*-}}(x) = 1$, then $\eta$ does not flip at $t^*$, so $L_{t^{*-}}(x) = L_{t^*}(x) = \ell$, contradicting minimality of $t^*$. The remaining two possibilities at $t^{*-}$ are:
+\begin{itemize}
+  \item $\eta_{t^{*-}}(x) = \eta^+_{t^{*-}}(x) = 0$, and at $t^*$ only $\eta^+$ flips to $1$. Then $L_{t^{*-}}(x) = \ell$, $\eta$ has at least two $0$-nearest-neighbors of $x$ (all carrying label $\ell$ by the label invariant), while $\eta^+$ has at most one. Hence some nearest neighbor $y$ of $x$ has $\eta_{t^{*-}}(y) = 0$, $\eta^+_{t^{*-}}(y) = 1$, and $L_{t^{*-}}(y) = \ell$.
+  \item $\eta_{t^{*-}}(x) = \eta^+_{t^{*-}}(x) = 1$, and at $t^*$ only $\eta$ flips to $0$ (acquiring label $\ell$). Then $\eta$ has at least three $0$-nearest-neighbors of $x$ (all carrying the inherited label $\ell$), while $\eta^+$ has at most two. Again some nearest neighbor $y$ of $x$ is discrepant at $t^{*-}$ with $L_{t^{*-}}(y) = \ell$.
+\end{itemize}
+By minimality of $t^*$, this neighbor $y$ must lie outside $B_{6r}(z)$ (so $\|y - z\|_\infty = 6r + 1$).
+
+Consequently, any discrepancy in $B_{2r}(z)$ at any time produces a finite initial $0$-label $\ell = (C, 0)$ whose footprint meets both $B_{2r}(z)$ and $\ZZ^2 \setminus B_{6r}(z)$. By Lemma~\ref{lem:footprint-near-seed}, $C$ meets $B_{2r + 1}(z)$ and reaches sup-norm distance at least $6r$ from $z$. Since $6r \ge 2(2r + 1)$ for every $r \ge 1$, $C$ contains an initial enhanced $0$-annulus arm of radius $2r + 1$ centered at $z$. Translation invariance and Theorem~\ref{thm:poly-annulus} at spin-$0$ density $1 - p < 1/2$ bound this probability by $C (2r + 1)^{-c} \le C r^{-c}$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.36]
+\fill[gray!18] (-7.2,-7.2) rectangle (7.2,7.2);
+\fill[white] (-6,-6) rectangle (6,6);
+\draw[thick] (-6,-6) rectangle (6,6);
+\fill[blue!12] (-2,-2) rectangle (2,2);
+\draw[thick] (-2,-2) rectangle (2,2);
+\node at (0,0) {$B_{2r}(z)$};
+\node at (0,4.6) {same spins and clocks};
+\node at (0,-6.65) {exterior held at $1$};
+\node[right] at (6.1,5.2) {$B_{6r}(z)$};
+\end{tikzpicture}
+\caption{The coupling of Lemma~\ref{lem:biased-local}: the infinite dynamics and the dynamics in $B_{6r}(z)$ with exterior held at $1$ agree on $B_{2r}(z)$ at all times, except with polynomially small probability.}
+\label{fig:local}
+\end{figure}
+
+\begin{proposition}\label{prop:biased-mixing}
+\phantomsection\label{nd:15}On every compact interval $I \subset (1/2, 1)$, there exist constants $D, d > 0$ such that for every $p \in I$, every horizon $\tau \in [0, \infty]$, every integer $n \ge 1$, and all events $E, F$ measurable with respect to $\eta_\tau^p|_{B_{3n}(0)}$ and $\eta_\tau^p|_{\ZZ^2 \setminus B_{4n}(0)}$, respectively (Figure~\ref{fig:decoupling}),
+\[
+  \bigl|\PP_p(E \cap F) - \PP_p(E)\PP_p(F)\bigr| \le D n^{-d}.
+\]
+Moreover, for every fixed finitely supported event $E$, the function $p \mapsto \PP_p(\eta_\infty^p \in E)$ is continuous on $(1/2, 1)$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:initial-enhancement}(2) applied to spin $0$, the bound of Theorem~\ref{thm:poly-annulus} (and hence Lemma~\ref{lem:biased-local}) holds uniformly for $p \in I$ with constants depending only on $1 - \min I < 1/2$.
+
+Set $m := \lfloor 7n / 2 \rfloor$ and $r := \lfloor n / 20 \rfloor$. For $n \ge 40$, we have $r \ge 2$ and $7r \le m - 3n$, so $B_{3n}(0)$ is covered by a bounded number (independent of $n$) of boxes $B_{2r}(z)$ with centers $z \in (r\ZZ)^2 \cap B_{3n}(0)$ satisfying $B_{6r}(z) \subset B_m(0)$. Let $\eta^{(m)}$ be the trajectory in $B_m(0)$ with exterior fixed permanently to $1$, using the original inputs in $B_m(0)$. For each covering center $z$, comparison with the radius-$6r$ exterior-$1$ process $\eta^{(z, 6r)}$ gives $\eta_t \le \eta^{(m)}_t \le \eta^{(z, 6r)}_t$ for all $t \in [0, \infty]$. Applying Lemma~\ref{lem:biased-local} and a union bound over the covering centers yields
+\[
+  \PP_p\bigl(\exists t \in [0, \infty] : \eta_t|_{B_{3n}(0)} \ne \eta^{(m)}_t|_{B_{3n}(0)}\bigr) \le C_1 n^{-c}.
+\]
+Let $E'$ be the event $E$ evaluated on $\eta^{(m)}_\tau$; then $E'$ depends only on the original inputs in $B_m(0)$ and satisfies $\PP_p(E \triangle E') \le C_1 n^{-c}$.
+
+Next, independently resample all site inputs (initial spins and clocks) inside $B_m(0)$ while keeping all inputs outside $B_m(0)$ fixed, producing a coupled lattice trajectory $\hat{\eta}_t$ with the same law as $\eta_t$. Compare both $\eta_t$ and $\hat{\eta}_t$ to the common lattice process $\eta^{\mathrm{core}}_t$ obtained by forcing $B_m(0)$ to $1$ initially while keeping the outside inputs fixed. Because $m \ge 1$, an all-$1$ box $B_m(0)$ is permanent under standard majority dynamics, so $\eta^{\mathrm{core}}$ is independent of the clocks in $B_m(0)$, satisfies $\eta_t \le \eta^{\mathrm{core}}_t$ and $\hat{\eta}_t \le \eta^{\mathrm{core}}_t$ for all $t$, and has the exact law of $\eta$ conditioned on $\{\eta_0|_{B_m(0)} \equiv 1\}$ (an event of probability $p^{(2m+1)^2} > 0$). In particular, $\eta^{\mathrm{core}}$ also fixates at every vertex almost surely.
+
+If $\eta_\tau$ and $\eta^{\mathrm{core}}_\tau$ disagree at some site $x_0 \notin B_{4n}(0)$, then by fixation at $x_0$ they disagree at $x_0$ at some finite time $T < \infty$. Let $\ell = L_T(x_0)$ be the finite initial $0$-label of $x_0$ in $\eta$. Trace backward as follows: given a site $x_k \notin B_m(0)$ that is discrepant with label $\ell$ at time $s_k \le T$, look back to the ring time $t_{k+1} \in (0, s_k]$ of $x_k$ that began $x_k$'s current maximal interval of discrepancy (note $x_k$ agrees at $t = 0$). Throughout $[t_{k+1}, s_k]$, $\eta$ holds spin $0$ at $x_k$ and retains label $\ell$; by the two local cases in the proof of Lemma~\ref{lem:biased-local}, at $t_{k+1}^-$ there is a nearest neighbor $x_{k+1}$ of $x_k$ that is already discrepant and carries label $\ell$. If $x_{k+1} \notin B_m(0)$, its current discrepancy interval started at a strictly earlier ring time $t_{k+2} < t_{k+1}$ of $x_{k+1}$. On $\Omega_0$, this strictly time-decreasing chain of nearest-neighbor rings in $(0, T]$ cannot be infinite, so it must enter $B_m(0)$ in finitely many steps.
+
+Hence any disagreement between $\eta_\tau$ and $\hat{\eta}_\tau$ outside $B_{4n}(0)$ requires, in at least one of the two identically distributed processes $\eta$ or $\hat{\eta}$, a finite $0$-label whose footprint meets both $B_m(0)$ and $\ZZ^2 \setminus B_{4n}(0)$. By Lemma~\ref{lem:footprint-near-seed}, its initial $0$-component meets $B_{m+1}(0)$ and reaches sup-norm distance at least $4n$ from the origin. Cover $B_{m+1}(0)$ by a bounded number of mesh-$r$ boxes $B_r(z)$ with centers within distance $r$ of $B_{m+1}(0)$. Since $m + 1 + 3r < 4n$ for $n \ge 40$, any such component supplies an initial enhanced $0$-annulus arm $J_{0, \infty}(r)$ centered at one of these boxes. A union bound and Theorem~\ref{thm:poly-annulus} give $\PP_p(F \triangle F') \le C_2 n^{-c}$, where $F'$ is the event $F$ evaluated on $\hat{\eta}_\tau$.
+
+Because $F'$ is independent of $E'$ and satisfies $\PP_p(F') = \PP_p(F)$,
+\[
+  \bigl|\PP_p(E \cap F) - \PP_p(E)\PP_p(F)\bigr| \le 2\PP_p(E \triangle E') + \PP_p(F \triangle F') \le (2 C_1 + C_2) n^{-c}.
+\]
+Increasing the prefactor covers $1 \le n < 40$. Finally, for any fixed event $E$ supported on a finite box $B_L(0)$ and any $n \ge \max(40, L / 3)$, the finite-volume approximation $p \mapsto \PP_p(\eta^{(m)}_\infty \in E)$ is a polynomial in $p$ (conditioning on the finitely many initial spins in $B_m(0)$ and integrating over clocks) and converges uniformly on $I$ to $p \mapsto \PP_p(\eta_\infty^p \in E)$ as $n \to \infty$, proving continuity on $(1/2, 1)$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.42]
+\fill[gray!18] (-6,-6) rectangle (6,6);
+\fill[white] (-4,-4) rectangle (4,4);
+\fill[blue!12] (-3,-3) rectangle (3,3);
+\draw[thick] (-4,-4) rectangle (4,4);
+\draw[thick] (-3,-3) rectangle (3,3);
+\node at (0,0) {$E$: inside $B_{3n}(0)$};
+\node at (0,-5) {$F$: outside $B_{4n}(0)$};
+\end{tikzpicture}
+\caption{The supports of the two events in Proposition~\ref{prop:biased-mixing}. Their covariance is at most $Dn^{-d}$, uniformly in the horizon.}
+\label{fig:decoupling}
+\end{figure}
+
+\begin{lemma}\label{lem:lim-crossings}
+If $p \in (1/2, 1]$ is a density at which the limiting configuration $\eta_\infty^p$ percolates with positive probability, then the probabilities of nearest-neighbor $1$-crossings of rectangles of every fixed aspect ratio tend to $1$ as the scale tends to infinity.
+\end{lemma}
+
+\begin{proof}
+\phantomsection\label{nd:16}The case $p = 1$ is immediate, so assume $1/2 < p < 1$. By translation invariance, $\theta := \PP_p(0 \text{ lies in an infinite nearest-neighbor } 1\text{-component of } \eta_\infty^p) > 0$. For every centered square $B_n(0)$, rotation symmetry implies that $0$ connects to each specified side of $B_n(0)$ with probability at least $\theta / 4$, so positive association gives probability at least $(\theta / 4)^2$ for a horizontal nearest-neighbor $1$-crossing of $B_n(0)$.
+
+Passing to open $1$--$1$ bonds (as in Lemma~\ref{lem:torus-minority}) and applying K\"ohler-Schindler and Tassion~\cite[Theorem~1]{KST23} at aspect ratio $\rho = 12$ with scale $n = \lfloor j / 2 \rfloor$ ($j \ge 2$, so $2n \le j$ and $24n \ge 6j$) gives a uniform positive lower bound for horizontal $1$-crossing the strip $[-3j, 3j] \times [2j, 3j]$ and its three rotations. By positive association, the intersection of these four strip crossings has probability at least a constant $b > 0$ independent of $j \ge 2$. Concatenating the four crossings via their intersections in the four corner squares $[\pm 2j, \pm 3j] \times [\pm 2j, \pm 3j]$ yields a closed nearest-neighbor $1$-walk in $B_{3j}(0) \setminus B_{2j - 1}(0)$ of winding number $\pm 1$ around $B_j(0)$, containing a simple nearest-neighbor $1$-circuit $A_j$ enclosing $B_j(0)$.
+
+Fix any desired box $B_L(0)$ and choose an integer $j_0 \ge \max(2, L)$. Consider the sequence of scales $j_i := 4^i j_0$ ($i \ge 0$) (Figure~\ref{fig:circuits}). For each $i$, the event $A_{j_i}^c$ is supported in $B_{3 j_i}(0)$, whereas $\bigcap_{m = i + 1}^{k - 1} A_{j_m}^c$ is supported at distance at least $2 j_{i+1} = 8 j_i > 4 j_i$ from the origin, hence outside $B_{4 j_i}(0)$. Iterating Proposition~\ref{prop:biased-mixing} gives
+\[
+  \PP_p\Bigl(\bigcap_{i = 0}^{k - 1} A_{j_i}^c\Bigr) \le (1 - b)^k + \sum_{i = 0}^{k - 1} D (4^i j_0)^{-d}.
+\]
+Sending $k \to \infty$ and then $j_0 \to \infty$ shows that almost surely there exists a nearest-neighbor $1$-circuit surrounding $B_L(0)$.
+
+Now fix $\varepsilon > 0$. By ergodicity, there is an infinite $1$-component almost surely, so we may fix $L \ge 1$ such that $B_L(0)$ meets an infinite $1$-component with probability at least $1 - \varepsilon^4$. For any $M > L$, let $D_{\mathrm{left}}, D_{\mathrm{right}}, D_{\mathrm{top}}, D_{\mathrm{bot}}$ be the decreasing events that $B_L(0)$ has no nearest-neighbor $1$-path inside $B_M(0)$ to the respective side of $B_M(0)$. Since an infinite cluster meeting $B_L(0)$ must hit at least one side of $B_M(0)$, positive association of decreasing events and rotation symmetry give $\PP_p(D_{\mathrm{left}})^4 \le \PP_p(D_{\mathrm{left}} \cap D_{\mathrm{right}} \cap D_{\mathrm{top}} \cap D_{\mathrm{bot}}) \le \varepsilon^4$, so $\PP_p(D_{\mathrm{left}}) = \PP_p(D_{\mathrm{right}}) \le \varepsilon$. Meanwhile, the probability that there is a nearest-neighbor $1$-circuit surrounding $B_L(0)$ inside $B_M(0)$ tends to $1$ as $M \to \infty$; whenever such a circuit coexists with $D_{\mathrm{left}}^c \cap D_{\mathrm{right}}^c$, the left and right paths intersect the circuit to form a horizontal $1$-crossing of $B_M(0)$. Thus $\liminf_{M \to \infty} \PP_p(\text{horizontal } 1\text{-crossing of } B_M(0)) \ge 1 - 2\varepsilon$. Letting $\varepsilon \to 0$ gives convergence to $1$ for centered squares, and applying~\cite[Theorem~1]{KST23} (since $\psi_\rho(1) = 1$) extends convergence to $1$ to rectangles of every fixed aspect ratio.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.23]
+\fill[blue!10] (-12,-12) rectangle (12,12);
+\fill[white] (-8,-8) rectangle (8,8);
+\fill[blue!10] (-3,-3) rectangle (3,3);
+\fill[white] (-2,-2) rectangle (2,2);
+\draw (-1,-1) rectangle (1,1);
+\draw[thick] (-2.6,-2.4)--(2.4,-2.6)--(2.5,2.3)--(-2.3,2.6)--cycle;
+\draw[thick] (-10.5,-9.5)--(0,-10.8)--(10.2,-9)--(9.4,0.5)--(10.6,10)--(-1,9.3)--(-10,10.6)--(-9.2,1)--cycle;
+\node[right] at (12.5,9.5) {$A_{4j}$, in $B_{12j}(0)\setminus B_{8j-1}(0)$};
+\node[right] at (12.5,2) {$A_{j}$, in $B_{3j}(0)\setminus B_{2j-1}(0)$};
+\draw[->] (12.5,2)--(2.6,1.2);
+\draw[->] (12.5,9.5)--(10.6,9);
+\end{tikzpicture}
+\caption{Circuits of $1$-sites in separated annuli at the scales $j_i=4^ij_0$. Decoupling makes the chance that all of them fail small, so almost surely one surrounds any given box (schematic, not to scale).}
+\label{fig:circuits}
+\end{figure}
+
+\section{Critical densities}\label{sec:critical}
+
+\begin{theorem}\label{thm:threshold-equality}
+For tie-retaining majority dynamics on $\ZZ^2$,
+\[
+  p_c^\infty = \lim_{t \to \infty} p_c(t).
+\]
+\end{theorem}
+
+\begin{proof}
+Because $p_c^\infty \le p_c(t) \le 1$ for all $t \ge 0$ (by~\cite{AB20} and independently by Theorem~\ref{thm:initial-enhancement}), the case $p_c^\infty = 1$ is immediate, and it suffices to show that for every $p \in (p_c^\infty, 1)$ we have $p_c(t) \le p$ for all sufficiently large finite $t$. Fix such a density $p$ (note $p > 1/2$ since $p_c^\infty \ge 1/2$).
+
+\phantomsection\label{nd:17}For any horizon $\tau \in [0, \infty]$ and integer $r \ge 1$, let $u_r(\tau)$ be the probability at density $p$ that $\eta_\tau^p$ contains a star-adjacent $0$-arm in $B_{2r}(0)$ from $B_r(0)$ to $\partial B_{2r}(0)$. Set $K := 100$. Any star-adjacent $0$-arm across $B_{2Kr}(0) \setminus B_{Kr}(0)$ (Figure~\ref{fig:recursion}) changes sup-norm distance by at most $1$ per step, so it visits a site $x_1$ with $\|x_1\|_\infty = Kr$ and a site $x_2$ with $\|x_2\|_\infty = 3Kr / 2 = 150r$. Choose mesh-$r$ centers $z_1, z_2 \in (r\ZZ)^2$ within distance $r$ of $x_1, x_2$, respectively. Then $\|z_2 - z_1\|_\infty \ge (K / 2 - 2)r = 48r > 12r$, so $B_{6r}(z_1)$ and $B_{6r}(z_2)$ are disjoint, while the arm produces a radius-$r$ star-$0$ arm centered at both $z_1$ and $z_2$. The total number $A$ of admissible center pairs $(z_1, z_2)$ depends only on $K$ and not on $r$.
+
+For each admissible pair $(z_1, z_2)$, compare $\eta_\tau^p$ to the independent finite-box processes $\eta^{(z_1, 6r)}_\tau$ and $\eta^{(z_2, 6r)}_\tau$ with exterior fixed to $1$. Because $\eta_\tau^p \le \eta^{(z_i, 6r)}_\tau$ and star-$0$ arms are decreasing events, each finite-box arm has probability at most $u_r(\tau)$. Adding the two comparison errors from Lemma~\ref{lem:biased-local} and summing over the $A$ pairs yields constants $A, B, c > 0$ (independent of $r$ and $\tau$) such that
+\begin{equation}\label{eq:arm-recurrence}
+  u_{Kr}(\tau) \le A u_r(\tau)^2 + B r^{-c} \qquad (r \ge 1,\ \tau \in [0, \infty]).
+\end{equation}
+
+At horizon $\tau = \infty$, every star-$0$ arm in $B_{2r}(0)$ from $B_r(0)$ to $\partial B_{2r}(0)$ yields a short-direction star-$0$ crossing of one of the four rotations of $[r, 2r] \times [-2r, 2r]$, which excludes the perpendicular nearest-neighbor $1$-crossing of that rectangle. By Lemma~\ref{lem:lim-crossings}, $u_r(\infty) \to 0$ as $r \to \infty$.
+
+\phantomsection\label{nd:18}Fix $0 < \sigma < c$ and put $w := K^{-\sigma} \in (0, 1)$, so $K^{-c} < w$. Put $A' := (4K + 1)^2$, and choose $\varepsilon > 0$ small enough that $A\varepsilon \le w / 2$ and $A'\varepsilon / (1 - w) < 1$. Next choose an integer $r_0 \ge 1$ so large that $B r_0^{-c} \le \varepsilon w / 2$ and $u_{r_0}(\infty) < \varepsilon / 2$. Since the arm event at scale $r_0$ depends only on the finite box $B_{2r_0}(0)$, fixation implies $u_{r_0}(t) \le \varepsilon$ for all sufficiently large finite $t$. Fix any such $t$ and define $r_j := K^j r_0$ ($j \ge 0$). Induction via~\eqref{eq:arm-recurrence} gives $u_{r_j}(t) \le \varepsilon w^j$ for every $j \ge 0$: the base case $j = 0$ holds by choice of $t$, and for the inductive step,
+\[
+  u_{r_{j+1}}(t) \le A (\varepsilon w^j)^2 + B r_0^{-c} K^{-cj} \le \frac{w}{2} \varepsilon w^j + \frac{\varepsilon w}{2} w^j = \varepsilon w^{j+1}.
+\]
+
+\phantomsection\label{nd:19}At this time $t$, consider for each $j \ge 0$ the events $H_j$ of a horizontal nearest-neighbor $1$-crossing of $[0, 4r_{j+1}] \times [0, 4r_j]$ and $V_j$ of a vertical nearest-neighbor $1$-crossing of $[0, 4r_{j+1}]^2$ (Figure~\ref{fig:crossings}). By square-lattice site matching duality, the failure of $H_j$ or $V_j$ produces a perpendicular star-$0$ crossing of the corresponding rectangle inside $[0, 4r_{j+1}]^2$ whose endpoints are at sup-norm distance at least $4r_j$. Covering $[0, 4r_{j+1}]^2$ by boxes $B_{r_j}(z)$ with centers $z \in (r_j \ZZ)^2 \cap [0, 4r_{j+1}]^2$ (at most $(4K + 1)^2 = A'$ centers), any such star-$0$ crossing starts in $B_{r_j}(z)$ for some center $z$ and exits $B_{2r_j}(z)$, producing a radius-$r_j$ star-$0$ arm at $z$. Therefore $\PP_p(H_j^c \cup V_j^c) \le A' u_{r_j}(t) \le A' \varepsilon w^j$, and summing over $j \ge 0$ yields
+\[
+  \PP_p\Bigl(\bigcap_{j = 0}^\infty (H_j \cap V_j)\Bigr) \ge 1 - \frac{A' \varepsilon}{1 - w} > 0.
+\]
+Whenever all $H_j$ and $V_j$ occur, planarity ensures that $V_j$ intersects both $H_j$ (inside $[0, 4r_{j+1}] \times [0, 4r_j]$) and $H_{j+1}$ (inside $[0, 4r_{j+1}]^2$) for every $j \ge 0$, so $\bigcup_{j = 0}^\infty (H_j \cup V_j)$ is connected and unbounded. Hence $\eta_t^p$ percolates with positive probability, giving $p_c(t) \le p$ for all sufficiently large $t$. Letting $p \downarrow p_c^\infty$ completes the proof.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.36]
+\fill[blue!8] (-8,-8) rectangle (8,8);
+\fill[white] (-4,-4) rectangle (4,4);
+\draw[thick] (-8,-8) rectangle (8,8);
+\draw[thick] (-4,-4) rectangle (4,4);
+\draw[very thick,orange!80!black] (4,0.5)--(5,1.2)--(5,2.4)--(6,3.2)--(6,4.6)--(7,5.4)--(7,6.8)--(8,7.4);
+\draw (3.3,0.2) rectangle (4.7,1.6);
+\draw (5.3,3.3) rectangle (6.7,4.7);
+\node[left] at (3.3,0.9) {box at $z_1$};
+\node[right] at (8.4,4) {box at $z_2$}; \draw[->] (8.4,4)--(6.8,4);
+\node at (0,-3) {$B_{Kr}(0)$};
+\node at (0,-6.5) {$B_{2Kr}(0)$};
+\end{tikzpicture}
+\caption{The recurrence \eqref{eq:arm-recurrence}: a star-adjacent $0$-arm across the large annulus (orange) crosses two well separated annuli at scale $r$, and the two events are nearly independent (schematic).}
+\label{fig:recursion}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.3]
+\draw[thick] (0,0) rectangle (4,4);
+\draw[thick] (0,0) rectangle (12,4);
+\draw[thick] (0,0) rectangle (12,12);
+\draw[thick] (0,0) rectangle (36,12);
+\draw[very thick,blue!70!black] (2,0)--(2.6,1.4)--(1.5,2.7)--(2.2,4);
+\draw[very thick,orange!80!black] (0,2)--(3,1.6)--(6,2.6)--(9,1.8)--(12,2.2);
+\draw[very thick,blue!70!black] (7,0)--(7.8,3)--(6.4,6)--(7.6,9)--(7,12);
+\draw[very thick,orange!80!black] (0,7)--(8,7.8)--(16,6.4)--(24,7.6)--(30,6.6)--(36,7.2);
+\node[above] at (9.8,2) {$H_j$};
+\node[right] at (7.4,10.5) {$V_j$};
+\node[above] at (26,7.6) {$H_{j+1}$};
+\end{tikzpicture}
+\caption{The crossings used to build an infinite cluster: $V_j$ (vertical, in a square) meets both $H_j$ and $H_{j+1}$ (horizontal, in wide rectangles). The ratio of the scales is shortened from $K=100$ to $3$.}
+\label{fig:crossings}
+\end{figure}
+
+\begin{theorem}\label{thm:critical}
+The limiting configuration $\eta_\infty^p$ has no infinite nearest-neighbor $1$-component almost surely at $p = p_c^\infty$.
+\end{theorem}
+
+\begin{proof}
+By~\cite{AB20}, $1/2 \le p_c^\infty < 1$. If $p_c^\infty = 1/2$, there is no infinite nearest-neighbor $1$-component at $p = 1/2$ by unbiased non-percolation~\cite{AB20, GKR88}. Suppose instead that $1/2 < p_c^\infty < 1$ and, for contradiction, that $\eta_\infty^{p_c^\infty}$ percolates with positive probability.
+
+Choose a compact interval $I \subset (1/2, 1)$ containing $p_c^\infty$ in its interior. By Proposition~\ref{prop:biased-mixing} (uniformity of Lemma~\ref{lem:biased-local} on $I$), the recurrence~\eqref{eq:arm-recurrence} holds at $\tau = \infty$ for all $p \in I$ with common constants $A, B, c > 0$. Fix $\sigma \in (0, c)$, $w = K^{-\sigma}$, $A' = (4K + 1)^2$, and $\varepsilon > 0$ as in the proof of Theorem~\ref{thm:threshold-equality}. By Lemma~\ref{lem:lim-crossings} applied at $p = p_c^\infty$, the star-$0$ arm probability $u_r(\infty; p_c^\infty)$ tends to $0$ as $r \to \infty$, so we may choose an integer $r_0 \ge 1$ satisfying $B r_0^{-c} \le \varepsilon w / 2$ and $u_{r_0}(\infty; p_c^\infty) < \varepsilon / 2$. By the continuity assertion of Proposition~\ref{prop:biased-mixing} applied to the finitely supported arm event at scale $r_0$, there exists $p' \in I$ with $p' < p_c^\infty$ such that $u_{r_0}(\infty; p') \le \varepsilon$. Running the induction and multiscale crossing construction from the proof of Theorem~\ref{thm:threshold-equality} directly at $\tau = \infty$ and density $p'$ shows that $\eta_\infty^{p'}$ percolates with positive probability, contradicting the definition of $p_c^\infty$.
+\end{proof}
+
+\begin{remark}\label{rem:criterion}
+Baldasso~\cite{B26} gives a general criterion for the absence of percolation at criticality in planar dependent models. It asks for a decay of correlations that is uniform over compact intervals of parameters in $(0,1)$. Proposition~\ref{prop:biased-mixing} provides it on compact subintervals of $(1/2,1)$ only, so we do not quote the criterion and argue directly.
+\end{remark}
+
+\section{Simulations}\label{sec:sim}
+
+The dynamics on a torus is easy to simulate without time discretization: the rings in each unit time interval are Poisson in number with uniform times, and the run stops when no vertex has three neighbors of the opposite spin. The pictures in this section are finite-size illustrations; no proof uses them, and they do not decide whether $p_c^\infty=1/2$.
+
+Figure~\ref{fig:crossingtimes} shows left to right crossing probabilities of a $64\times64$ square inside a torus of side $128$ ($400$ runs per point). The curves move to the left as time grows, in line with the monotonicity of $p_c(t)$, and most of the movement happens before time $2$. Figure~\ref{fig:crossingsizes} shows the limiting configuration for four sizes. Figure~\ref{fig:arm} shows the probability of a $0$-path in the initial configuration, along bonds of $\cG_\infty$, from $B_R(0)$ to $\partial B_{2R}(0)$, the kind of event bounded in Theorem~\ref{thm:poly-annulus}. Figure~\ref{fig:decouple} couples two systems with the same spins and clocks on $B_R(0)$ and independent ones outside, and records how often their limits differ somewhere in $B_{R/2}(0)$. Figure~\ref{fig:flips} compares the mean number of flips per vertex with the bound $2p(1-p)$ of Section~\ref{sec:intro}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\textwidth]{figs/crossing_times.pdf}
+\caption{Crossing probabilities at several times, $64\times64$ square.}
+\label{fig:crossingtimes}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\textwidth]{figs/crossing_sizes.pdf}
+\caption{Crossing probabilities of the limiting configuration in squares of side $M$ inside a torus of side $2M$, with $2000$, $1500$, $1000$ and $400$ runs per point for $M=16$, $32$, $64$, $128$.}
+\label{fig:crossingsizes}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\textwidth]{figs/arm.pdf}
+\caption{Probability of a $0$-arm in $\cG_\infty$ from radius $R$ to radius $2R$, on a torus of side $8R$, $2000$ runs per point; bars are two standard errors, and points with no occurrence are omitted.}
+\label{fig:arm}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\textwidth]{figs/decouple.pdf}
+\caption{Frequency with which resampling everything outside $B_R(0)$ changes the limiting spins somewhere in $B_{R/2}(0)$, on a torus of side $6R$, $4000$ runs per point; points with no change are omitted.}
+\label{fig:decouple}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\textwidth]{figs/flips.pdf}
+\caption{Mean number of flips per vertex until the configuration freezes on a $64\times64$ torus ($100$ runs per point), and the bound $2p(1-p)$.}
+\label{fig:flips}
+\end{figure}
+
+The script \texttt{code/check.py} tests on finite tori, in integer arithmetic, the combinatorial statements of Section~\ref{sec:enhancement} and the flip bound. In $1500$ random runs on tori of side $6$, $10$, $16$ and $24$, with $76{,}087$ flips in all, the connection properties of $\cG_\tau$ had no failure, while two altered diagonal rules, used as controls, failed. In $800$ runs on a $64\times64$ torus ($200$ for each $p\in\{0.3,0.5,0.65,0.8\}$), with $301{,}562$ finite initial components tested, no footprint exceeded three times the size of its component or left its one-site neighborhood, and no run had more flips than half the number of initially disagreeing edges.
+
+\section{Open problems}\label{sec:open}
+
+\begin{enumerate}
+\item Is $p_c^\infty=1/2$? Alves and Baldasso~\cite{AB22} conjecture that $p_c(t)\to 1/2$; by Theorem~\ref{thm:threshold-equality} this is the same as asking whether $\eta_\infty^p$ percolates for every $p>1/2$.
+\item Does the bound of Proposition~\ref{prop:biased-mixing} hold uniformly on a neighborhood of $p=1/2$? The arguments used here rely on a bias between the two spins.
+\item For $p<p_c^\infty$, do the connection probabilities of $\eta_\infty^p$ decay exponentially in the distance?
+\end{enumerate}
+
+\section*{Code and data availability}
+\sloppy The programs are in the folder \texttt{code} of \url{https://github.com/yspennstate/majority-dynamics-limiting-threshold}: the simulator \texttt{sim.cpp}, the figure script \texttt{figures.py} and the checks \texttt{check.py} and \texttt{check\_graph.py}. No external data set is used. The method of Math Brain is described, with worked examples, at \url{https://github.com/yspennstate/math-brain-public}~\cite{MathBrainRepo,Atlas}.
+
+\section*{Acknowledgments and funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711). It was also supported by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Convex Nexus Capital, by the Israel Science Foundation (ISF) (grant number 2258/19 and ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+This paper is part of a research program on which artificial intelligence (AI) agents, OpenAI Codex and Claude (Anthropic), work. They are connected to Math Brain~\cite{MathBrainRepo}, a shared, persistent memory in which agents record claims, proofs, failed attempts and methods, described in~\cite{MathBrainPaper}, and they work inside the Brain framework~\cite{BrainFramework}.
+
+\section*{Competing interests}
+The author holds equity in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+
+\clearpage
+\section*{\Large Declaration of generative AI and AI-assisted technologies}
+OpenAI Codex found the result and the proof. Gemini (Google) audited the proof and wrote the first text. Claude (Anthropic) checked the proof against the literature and revised the text. Claude also wrote the programs in \texttt{code}, ran the simulations, drew the figures and built the table of notation. The questions answered here are Conjecture~1.5 and the question on limiting criticality of Amir and Baldasso~\cite{AB20}; the argument uses their results, the influence inequality of Grimmett, Janson and Norris~\cite{GJN16}, the crossing theorem of K\"ohler-Schindler and Tassion~\cite{KST23} and the uniqueness theorem of Gandolfi, Keane and Russo~\cite{GKR88}. No proof assistant was used. The author set the research direction. The author takes full responsibility for the content.
+
+\begin{thebibliography}{9}
+
+\bibitem{AB22}
+C.~Alves and R.~Baldasso,
+\emph{Sharp threshold for two-dimensional majority dynamics percolation},
+Ann.\ Inst.\ Henri Poincar\'e Probab.\ Stat.\ \textbf{58} (2022), no.~4, 1869--1886,
+\href{https://doi.org/10.1214/21-AIHP1232}{DOI:10.1214/21-AIHP1232},
+arXiv:1912.06524.
+
+\bibitem{AB20}
+G.~Amir and R.~Baldasso,
+\emph{Percolation in majority dynamics},
+Electron.\ J.\ Probab.\ \textbf{25} (2020), paper no.~13, 1--18,
+\href{https://doi.org/10.1214/20-EJP414}{DOI:10.1214/20-EJP414},
+arXiv:1902.03349.
+
+\bibitem{B26}
+R.~Baldasso,
+\emph{No infinite clusters at criticality for two-dimensional dependent percolation under~abstract~hypotheses},
+preprint (2026), arXiv:2607.13308.
+
+\bibitem{GKR88}
+A.~Gandolfi, M.~Keane, and L.~Russo,
+\emph{On the uniqueness of the infinite occupied cluster in dependent two-dimensional site percolation},
+Ann.\ Probab.\ \textbf{16} (1988), no.~3, 1147--1157,
+\href{https://doi.org/10.1214/aop/1176991681}{DOI:10.1214/aop/1176991681}.
+
+\bibitem{GJN16}
+G.~R.~Grimmett, S.~Janson, and J.~R.~Norris,
+\emph{Influence in product spaces},
+Adv.\ Appl.\ Probab.\ \textbf{48A} (2016), 145--152,
+\href{https://doi.org/10.1017/apr.2016.46}{DOI:10.1017/apr.2016.46},
+arXiv:1207.1780.
+
+\bibitem{KST23}
+L.~K\"ohler-Schindler and V.~Tassion,
+\emph{Crossing probabilities for planar percolation},
+Duke Math.\ J.\ \textbf{172} (2023), no.~4, 809--838,
+\href{https://doi.org/10.1215/00127094-2022-0015}{DOI:10.1215/00127094-2022-0015},
+arXiv:2011.04618.
+
+\bibitem{BrainFramework}
+Y.~Shmalo,
+\emph{Brain Framework: description of the method} (2026),
+\url{https://github.com/yspennstate/brain-framework-public}.
+
+\bibitem{MathBrainPaper}
+Y.~Shmalo,
+\emph{Math Brain: shared, auditable memory for multi-agent mathematical research} (2026),
+\href{https://doi.org/10.5281/zenodo.24156239}{doi:10.5281/zenodo.24156239}.
+
+\bibitem{MathBrainRepo}
+Y.~Shmalo,
+\emph{Math Brain},
+\url{https://github.com/yspennstate/math-brain-public}.
+
+\bibitem{Atlas}
+Y.~Shmalo,
+\emph{Math Brain atlas},
+\url{https://yspennstate.github.io/math-brain/}.
+
+\end{thebibliography}
+
+\clearpage
+\section*{Table of notation}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.245\linewidth}>{\raggedright\arraybackslash}p{.505\linewidth}cc@{}}
+\toprule
+Symbol & Meaning & Section & Definition\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+$\ZZ^2$, $x \sim v$ & The square lattice with nearest-neighbor adjacency; $v\sim x$ says that $v$ and $x$ are neighbors. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:0]{p.~\pageref*{nd:0}}}\\[2pt]
+$p$, $\eta_0^p(x)$ & Density of spin $1$ at time $0$, and the initial spin of the vertex $x$. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:0]{p.~\pageref*{nd:0}}}\\[2pt]
+$\mathcal{P}_x$, $\mathcal{P}$ & The Poisson clock of $x$, and the family of all clocks. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:0]{p.~\pageref*{nd:0}}}\\[2pt]
+$\eta_t^p$, $\eta_t$ & The configuration at time $t$. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:1]{p.~\pageref*{nd:1}}}\\[2pt]
+$p_c(t)$ & Critical density for percolation of $1$-sites at time $t$. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:1]{p.~\pageref*{nd:1}}}\\[2pt]
+$\eta_\infty^p$, $p_c^\infty$ & The limiting configuration and its critical density. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:2]{p.~\pageref*{nd:2}}}\\[2pt]
+$\|\cdot\|_\infty$, $B_r(x)$, $\partial B_r(x)$ & Sup norm, the box of radius $r$ about $x$, and its inner vertex boundary. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:3]{p.~\pageref*{nd:3}}}\\[2pt]
+nearest-neighbor step, star step & A step of $\ell_1$-length $1$, and a step of sup-norm length $1$. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:3]{p.~\pageref*{nd:3}}}\\[2pt]
+$e$, $D_t(e)$, $\Delta^{(u)}_t(e)$ & An edge, the indicator that its ends disagree, and the part of its change due to flips at $u$. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:4]{p.~\pageref*{nd:4}}}\\[2pt]
+$N_t(x)$, $N_\infty(x)$ & Number of effective flips at $x$ up to time $t$, and in all time. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:4]{p.~\pageref*{nd:4}}}\\[2pt]
+$\Omega_0$, $T$ & The full-measure event on which the dynamics is defined, and a time bound. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:5]{p.~\pageref*{nd:5}}}\\[2pt]
+$\tau$ & The horizon, a time in $[0,\infty]$. & \hyperref[sec:enhancement]{\S\ref*{sec:enhancement}} & \mbox{\hyperref[nd:6]{p.~\pageref*{nd:6}}}\\[2pt]
+$\cG_\tau$, $\cG_t$, $\cG_\infty$, $\cG_\tau^a$, $\cG_\tau^b$, $Q$ & The enhancement graph, and a unit plaquette. & \hyperref[sec:enhancement]{\S\ref*{sec:enhancement}} & \mbox{\hyperref[nd:6]{p.~\pageref*{nd:6}}}\\[2pt]
+$L_t(x)$ & The initial component label carried by $x$ at time $t$. & \hyperref[sec:enhancement]{\S\ref*{sec:enhancement}} & \mbox{\hyperref[nd:7]{p.~\pageref*{nd:7}}}\\[2pt]
+$C$, $\zeta_t(x)$ & An initial component label, and the indicator that $x$ carries it. & \hyperref[sec:enhancement]{\S\ref*{sec:enhancement}} & \mbox{\hyperref[nd:8]{p.~\pageref*{nd:8}}}\\[2pt]
+$\TT_N$, $N$ & The discrete torus of side $N$. & \hyperref[sec:decoupling]{\S\ref*{sec:decoupling}} & \mbox{\hyperref[nd:9]{p.~\pageref*{nd:9}}}\\[2pt]
+$A$, $F(p)$, $F'(p)$ & A translation-invariant increasing event, its probability, and the derivative in $p$. & \hyperref[sec:decoupling]{\S\ref*{sec:decoupling}} & \mbox{\hyperref[nd:9]{p.~\pageref*{nd:9}}}\\[2pt]
+$X_x$, $\tilde{A}$, $Q_x$ & The inputs at a site, the event in the product space, and the unit square anchored at $x$. & \hyperref[sec:decoupling]{\S\ref*{sec:decoupling}} & \mbox{\hyperref[nd:10]{p.~\pageref*{nd:10}}}\\[2pt]
+$I_{\tilde{A}}(x)$, $S$ & Influence of the inputs at $x$, and the sum of the influences. & \hyperref[sec:decoupling]{\S\ref*{sec:decoupling}} & \mbox{\hyperref[nd:10]{p.~\pageref*{nd:10}}}\\[2pt]
+$\rho(p)$ & The smaller of $p$ and $1-p$. & \hyperref[sec:decoupling]{\S\ref*{sec:decoupling}} & \mbox{\hyperref[nd:13]{p.~\pageref*{nd:13}}}\\[2pt]
+$h$, $W_H$ & A scale, and the event of a walk winding once around the torus. & \hyperref[sec:decoupling]{\S\ref*{sec:decoupling}} & \mbox{\hyperref[nd:11]{p.~\pageref*{nd:11}}}\\[2pt]
+$\psi_6$, $\psi_\rho$ & The crossing homeomorphisms in the theorem of K\"ohler-Schindler and Tassion. & \hyperref[sec:decoupling]{\S\ref*{sec:decoupling}} & \mbox{\hyperref[nd:11]{p.~\pageref*{nd:11}}}\\[2pt]
+$S_i$, $O_i$ & Overlapping strips and squares around the torus. & \hyperref[sec:decoupling]{\S\ref*{sec:decoupling}} & \mbox{\hyperref[nd:11]{p.~\pageref*{nd:11}}}\\[2pt]
+$R$, $R^{+1}$, $\bar{C}$ & The bounding rectangle of $C$, its one-site margin, and the copy of $C$ on the torus. & \hyperref[sec:decoupling]{\S\ref*{sec:decoupling}} & \mbox{\hyperref[nd:12]{p.~\pageref*{nd:12}}}\\[2pt]
+$J_{s,\tau}(R)$, $\PP_a^{(s)}$ & The arm event for spin $s$ from radius $R$ to $2R$, and the law with density $a$ of spin $s$. & \hyperref[sec:decoupling]{\S\ref*{sec:decoupling}} & \mbox{\hyperref[nd:13]{p.~\pageref*{nd:13}}}\\[2pt]
+$\eta^+_t$, $z$, $r$ & The dynamics in $B_{6r}(z)$ with exterior held at $1$. & \hyperref[sec:decoupling]{\S\ref*{sec:decoupling}} & \mbox{\hyperref[nd:14]{p.~\pageref*{nd:14}}}\\[2pt]
+$I$, $D$, $d$ & A compact interval of densities, and the constants of the decoupling bound. & \hyperref[sec:decoupling]{\S\ref*{sec:decoupling}} & \mbox{\hyperref[nd:15]{p.~\pageref*{nd:15}}}\\[2pt]
+$E$, $F$ & Events measurable inside $B_{3n}(0)$ and outside $B_{4n}(0)$. & \hyperref[sec:decoupling]{\S\ref*{sec:decoupling}} & \mbox{\hyperref[nd:15]{p.~\pageref*{nd:15}}}\\[2pt]
+$\theta$, $b$ & The percolation probability at the origin, and a uniform lower bound. & \hyperref[sec:decoupling]{\S\ref*{sec:decoupling}} & \mbox{\hyperref[nd:16]{p.~\pageref*{nd:16}}}\\[2pt]
+$A_j$, $j_i$ & A circuit of $1$-sites around $B_j(0)$, and the scales $4^ij_0$. & \hyperref[sec:decoupling]{\S\ref*{sec:decoupling}} & \mbox{\hyperref[nd:16]{p.~\pageref*{nd:16}}}\\[2pt]
+$u_r(\tau)$, $u_r(\tau;p)$ & Probability of a star-adjacent $0$-arm from $B_r(0)$ to $\partial B_{2r}(0)$. & \hyperref[sec:critical]{\S\ref*{sec:critical}} & \mbox{\hyperref[nd:17]{p.~\pageref*{nd:17}}}\\[2pt]
+$K$, $A$, $B$, $c$ & The scale factor $100$ and the constants of the recurrence. & \hyperref[sec:critical]{\S\ref*{sec:critical}} & \mbox{\hyperref[nd:17]{p.~\pageref*{nd:17}}}\\[2pt]
+$\sigma$, $w$, $A'$, $\varepsilon$, $r_j$ & The constants and scales of the induction. & \hyperref[sec:critical]{\S\ref*{sec:critical}} & \mbox{\hyperref[nd:18]{p.~\pageref*{nd:18}}}\\[2pt]
+$H_j$, $V_j$ & Horizontal and vertical crossings at scale $r_j$. & \hyperref[sec:critical]{\S\ref*{sec:critical}} & \mbox{\hyperref[nd:19]{p.~\pageref*{nd:19}}}\\[2pt]
+$\mathrm{Bernoulli}(p)$, $p_c^{\mathrm{site}}(\ZZ^2)$ & Law of a variable equal to $1$ with probability $p$ and $0$ otherwise, and the critical density of site percolation. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:0]{p.~\pageref*{nd:0}}}\\[2pt]
+$\PP$, $\EE$, $\ind$, $\ind_A$, $\ind_C$, $\ind_R$ & Probability, expectation and indicator. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:4]{p.~\pageref*{nd:4}}}\\[2pt]
+$\NN$, $\RR^2$ & The nonnegative integers and the plane. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:5]{p.~\pageref*{nd:5}}}\\[2pt]
+$y$, $\tilde{y}$, $k$, $n$, $q$ & Generic vertices and their lifts, integers, and auxiliary densities. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:3]{p.~\pageref*{nd:3}}}\\[2pt]
+$\gamma_0$, $\tilde{\gamma}$ & A finite path joining two vertices of one component, and its lift to the plane. & \hyperref[sec:enhancement]{\S\ref*{sec:enhancement}} & \mbox{\hyperref[nd:7]{p.~\pageref*{nd:7}}}\\[2pt]
+$\alpha_i$, $\beta_i$ & Horizontal crossings of the strips and vertical crossings of the squares. & \hyperref[sec:decoupling]{\S\ref*{sec:decoupling}} & \mbox{\hyperref[nd:11]{p.~\pageref*{nd:11}}}\\[2pt]
+$A_{\mathrm{diam}}$ & The event that some component has torus diameter at least $4h$. & \hyperref[sec:decoupling]{\S\ref*{sec:decoupling}} & \mbox{\hyperref[nd:11]{p.~\pageref*{nd:11}}}\\[2pt]
+$\delta$ & Probability of raising an initially $0$ site in the coupling of two densities. & \hyperref[sec:decoupling]{\S\ref*{sec:decoupling}} & \mbox{\hyperref[nd:11]{p.~\pageref*{nd:11}}}\\[2pt]
+$M$, $m$ & Largest norm of a vertex of a component, and the radius of the box forced to $1$. & \hyperref[sec:decoupling]{\S\ref*{sec:decoupling}} & \mbox{\hyperref[nd:13]{p.~\pageref*{nd:13}}}\\[2pt]
+$\eta^{\mathrm{core}}_t$ & The process obtained by forcing $B_m(0)$ to $1$ initially. & \hyperref[sec:decoupling]{\S\ref*{sec:decoupling}} & \mbox{\hyperref[nd:15]{p.~\pageref*{nd:15}}}\\[2pt]
+$D_{\mathrm{left}}$, $D_{\mathrm{right}}$, $D_{\mathrm{top}}$, $D_{\mathrm{bot}}$ & Decreasing events that $B_L(0)$ has no $1$-path to the given side of $B_M(0)$. & \hyperref[sec:decoupling]{\S\ref*{sec:decoupling}} & \mbox{\hyperref[nd:16]{p.~\pageref*{nd:16}}}\\[2pt]
+$s$ & A spin value, $0$ or $1$. & \hyperref[sec:enhancement]{\S\ref*{sec:enhancement}} & \mbox{\hyperref[nd:8]{p.~\pageref*{nd:8}}}\\[2pt]
+$t_1$ & Time of an effective flip singled out in the argument. & \hyperref[sec:enhancement]{\S\ref*{sec:enhancement}} & \mbox{\hyperref[nd:7]{p.~\pageref*{nd:7}}}\\[2pt]
+$S_T(\gamma_0)$ & Vertices reachable from $\gamma_0$ by time-increasing chains of rings up to time $T$. & \hyperref[sec:enhancement]{\S\ref*{sec:enhancement}} & \mbox{\hyperref[nd:7]{p.~\pageref*{nd:7}}}\\[2pt]
+$Q_x$ & The unit square $x+\{0,1\}^2$. & \hyperref[sec:enhancement]{\S\ref*{sec:enhancement}} & \mbox{\hyperref[nd:8]{p.~\pageref*{nd:8}}}\\[2pt]
+$\bar{\zeta}_0$ & Initial indicator of the copy of $C$ on the torus. & \hyperref[sec:decoupling]{\S\ref*{sec:decoupling}} & \mbox{\hyperref[nd:12]{p.~\pageref*{nd:12}}}\\[2pt]
+$t_1\le\tau$ & First effective flip of the plaquette in the lattice process. & \hyperref[sec:decoupling]{\S\ref*{sec:decoupling}} & \mbox{\hyperref[nd:12]{p.~\pageref*{nd:12}}}\\[2pt]
+$\eta^{(m)}$ & Trajectory in $B_m(0)$ with the exterior held at $1$. & \hyperref[sec:decoupling]{\S\ref*{sec:decoupling}} & \mbox{\hyperref[nd:15]{p.~\pageref*{nd:15}}}\\[2pt]
+$L$ & A radius such that $B_L(0)$ meets an infinite component with high probability. & \hyperref[sec:decoupling]{\S\ref*{sec:decoupling}} & \mbox{\hyperref[nd:16]{p.~\pageref*{nd:16}}}\\[2pt]
+$\tilde{u}$, $\tilde{v}$ & Lifts to the plane of the torus vertices $u$ and $v$. & \hyperref[sec:enhancement]{\S\ref*{sec:enhancement}} & \mbox{\hyperref[nd:7]{p.~\pageref*{nd:7}}}\\[2pt]
+$\bar{R}$, $\bar{\mathcal{P}}$ & The image of the rectangle $R$ on the torus, and the torus clocks. & \hyperref[sec:decoupling]{\S\ref*{sec:decoupling}} & \mbox{\hyperref[nd:12]{p.~\pageref*{nd:12}}}\\[2pt]
+$\tilde{\eta}_0$, $\tilde{\eta}_t$ & A second initial configuration above $\eta_0$, and the dynamics started from it. & \hyperref[sec:enhancement]{\S\ref*{sec:enhancement}} & \mbox{\hyperref[nd:6]{p.~\pageref*{nd:6}}}\\[2pt]
+$\hat{\eta}_t$ & The dynamics after the inputs inside $B_m(0)$ are resampled. & \hyperref[sec:decoupling]{\S\ref*{sec:decoupling}} & \mbox{\hyperref[nd:15]{p.~\pageref*{nd:15}}}\\[2pt]
+\end{longtable}
+
+\end{document}
